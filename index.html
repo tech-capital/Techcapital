@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#22060a" />
+  <title>TechCapital</title>
+  <style>
+    :root {
+      --bg-dark: #190407;
+      --bg-burgundy: #2a080d;
+      --card-burgundy: #3b0d14;
+      --card-border: rgba(245, 185, 66, 0.25);
+      --gold: #f5b942;
+      --gold-light: #ffe08a;
+      --gold-dark: #c98e1e;
+      --silver: #cbd5e1;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-burgundy) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 85px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* AUTH SCREEN */
+    #auth-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px 20px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .brand-logo-wrap {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 12px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+      padding: 4px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 18px;
+    }
+
+    .brand-fallback {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-burgundy);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 28px;
+      color: var(--gold);
+      border: 2px solid var(--gold);
+    }
+
+    .brand-title {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+
+    .auth-card {
+      background: var(--card-burgundy);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-dark);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      padding: 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--silver);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #190407;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--silver);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 185, 66, 0.3);
+      background: var(--bg-dark);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--gold);
+    }
+
+    .btn-gold {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #190407;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(245, 185, 66, 0.3);
+      transition: transform 0.15s;
+    }
+
+    .btn-gold:active {
+      transform: scale(0.98);
+    }
+
+    /* APP CONTAINER */
+    #app-screen {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: rgba(25, 4, 7, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #e2e8f0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--gold);
+    }
+
+    .top-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .top-name {
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--gold);
+    }
+
+    .btn-logout {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--silver);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .section-content {
+      padding: 16px;
+    }
+
+    /* WALLET CARD (MERCADO PAGO STYLE IN BURGUNDY & GOLD) */
+    .wallet-wrapper {
+      margin-bottom: 18px;
+    }
+
+    .wallet-tab-pill {
+      display: inline-block;
+      background: var(--card-burgundy);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 18px 6px;
+      border-radius: 14px 14px 0 0;
+      border: 1px solid var(--card-border);
+      border-bottom: none;
+    }
+
+    .wallet-card {
+      background: linear-gradient(145deg, #420f17 0%, #2a080d 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 0 20px 20px 20px;
+      padding: 20px 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .wallet-balance-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .balance-display {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .balance-amount {
+      font-size: 32px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    .eye-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: var(--gold);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .wallet-yield-sub {
+      font-size: 12.5px;
+      color: var(--silver);
+      margin-bottom: 18px;
+    }
+
+    .wallet-yield-sub span {
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    .wallet-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .wallet-action-btn {
+      background: rgba(245, 185, 66, 0.14);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      color: var(--gold-light);
+      padding: 12px 6px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.2s;
+    }
+
+    .wallet-action-btn:active {
+      background: rgba(245, 185, 66, 0.28);
+    }
+
+    /* DAILY CHECK-IN BANNER */
+    .daily-banner {
+      background: linear-gradient(90deg, rgba(245, 185, 66, 0.18), rgba(59, 13, 20, 0.9));
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .daily-info h4 {
+      font-size: 14px;
+      color: var(--gold-light);
+      margin-bottom: 2px;
+    }
+
+    .daily-info p {
+      font-size: 12px;
+      color: var(--silver);
+    }
+
+    .btn-daily {
+      background: var(--gold);
+      color: #190407;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-daily:disabled {
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--silver);
+      cursor: not-allowed;
+    }
+
+    /* PLANS LIST */
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-badge {
+      font-size: 11px;
+      background: rgba(245, 185, 66, 0.15);
+      color: var(--gold-light);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+    }
+
+    .plan-card {
+      background: var(--card-burgundy);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plan-card.initial-plan {
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(145deg, #4b1019 0%, #310910 100%);
+    }
+
+    .plan-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .plan-img-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: var(--bg-dark);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .plan-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .plan-ticker-fallback {
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--gold);
+    }
+
+    .plan-meta {
+      flex: 1;
+    }
+
+    .plan-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(245, 185, 66, 0.2);
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .plan-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .plan-sub {
+      font-size: 12px;
+      color: var(--silver);
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(25, 4, 7, 0.55);
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .plan-stat-label {
+      font-size: 10.5px;
+      color: var(--silver);
+      margin-bottom: 2px;
+    }
+
+    .plan-stat-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .btn-invest {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #190407;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-invest:disabled {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--silver);
+      cursor: not-allowed;
+    }
+
+    /* ACTIVE INVESTMENTS */
+    .active-card {
+      background: var(--card-burgundy);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .progress-wrap {
+      margin: 12px 0 8px;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--silver);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-dark);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(245, 185, 66, 0.2);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* HISTORY */
+    .history-item {
+      background: var(--card-burgundy);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .history-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+
+    .history-date {
+      font-size: 11px;
+      color: var(--silver);
+    }
+
+    .history-amount {
+      font-size: 14px;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .amt-plus { color: #4ade80; }
+    .amt-minus { color: #f87171; }
+    .status-pill {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-top: 3px;
+      font-weight: 700;
+    }
+    .status-pending { background: rgba(245, 185, 66, 0.2); color: var(--gold); }
+    .status-done { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: #190407;
+      border-top: 1px solid var(--card-border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px 12px;
+      z-index: 30;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--silver);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .nav-icon {
+      font-size: 20px;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-box {
+      background: var(--bg-burgundy);
+      border-top: 2px solid var(--gold);
+      border-radius: 24px 24px 0 0;
+      width: 100%;
+      max-width: 480px;
+      padding: 22px 20px 28px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .info-box {
+      background: rgba(25, 4, 7, 0.7);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12.5px;
+      color: var(--silver);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .cvu-copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-dark);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px dashed var(--gold);
+      margin: 10px 0;
+    }
+
+    .cvu-text {
+      font-family: monospace;
+      font-size: 13px;
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .btn-copy {
+      background: var(--gold);
+      color: #190407;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--silver);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA DE ACCESO -->
+  <div id="auth-screen">
+    <div class="brand-header">
+      <div class="brand-logo-wrap">
+        <img src="logo.png" alt="TechCapital" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="brand-fallback" style="display:none;">TC</div>
+      </div>
+      <div class="brand-title">TechCapital</div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Iniciar Sesión</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Crear Cuenta</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+        <div class="form-group hidden" id="group-fullname">
+          <label>Nombre completo del titular (para retiros)</label>
+          <input type="text" id="auth-fullname" class="form-control" placeholder="Ej: Juan Carlos Pérez" />
+        </div>
+
+        <div class="form-group">
+          <label>Número de celular</label>
+          <input type="tel" id="auth-phone" class="form-control" placeholder="Ej: 1123456789" required />
+        </div>
+
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="auth-password" class="form-control" placeholder="••••••••" required />
+        </div>
+
+        <button type="submit" class="btn-gold" id="auth-submit-btn">Ingresar a TechCapital</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANTALLA PRINCIPAL -->
+  <div id="app-screen" class="hidden">
+    <header class="top-bar">
+      <div class="top-brand">
+        <div class="top-logo">
+          <img src="logo.png" alt="TC" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'color:#2a080d;font-weight:900;font-size:13px;\'>TC</span>';" />
+        </div>
+        <span class="top-name">TechCapital</span>
+      </div>
+      <button class="btn-logout" onclick="logoutUser()">Salir</button>
+    </header>
+
+    <!-- SECCIÓN 1: INICIO -->
+    <main id="sec-inicio" class="section-content">
+      <div class="wallet-wrapper">
+        <div class="wallet-tab-pill">Pesos ARS</div>
+        <div class="wallet-card">
+          <div class="wallet-balance-row">
+            <div class="balance-display">
+              <div class="balance-amount" id="wallet-balance">$ 0</div>
+              <button class="eye-btn" onclick="toggleBalanceVisibility()" id="eye-toggle">👁️</button>
+            </div>
+          </div>
+          <div class="wallet-yield-sub">
+            Ganancias generadas: <span id="wallet-total-yield">$ 0</span>
+          </div>
+
+          <div class="wallet-actions">
+            <button class="wallet-action-btn" onclick="openDepositModal()">Ingresar</button>
+            <button class="wallet-action-btn" onclick="openWithdrawModal()">Retirar</button>
+            <button class="wallet-action-btn" onclick="openProfileModal()">Tus datos</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BONO DIARIO -->
+      <div class="daily-banner">
+        <div class="daily-info">
+          <h4>Bono diario por ingreso</h4>
+          <p>Reclama $150 ARS cada día calendario</p>
+        </div>
+        <button class="btn-daily" id="btn-daily-bonus" onclick="claimDailyBonus()">Reclamar $150</button>
+      </div>
+
+      <!-- CATÁLOGO DE 10 PLANES -->
+      <div class="section-title">
+        <span>Planes Tecnológicos</span>
+        <span class="section-badge" id="active-slots-badge">Activos: 0 / 2</span>
+      </div>
+      <div id="plans-container"></div>
+    </main>
+
+    <!-- SECCIÓN 2: MIS INVERSIONES -->
+    <main id="sec-inversiones" class="section-content hidden">
+      <div class="section-title">
+        <span>Mis Inversiones</span>
+        <span class="section-badge">Acreditación cada 24 hs</span>
+      </div>
+      <div id="active-investments-container"></div>
+    </main>
+
+    <!-- SECCIÓN 3: HISTORIAL -->
+    <main id="sec-historial" class="section-content hidden">
+      <div class="section-title">
+        <span>Historial de Movimientos</span>
+      </div>
+      <div id="history-container"></div>
+    </main>
+
+    <!-- NAVEGACIÓN INFERIOR -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="nav-inicio" onclick="switchMainTab('inicio')">
+        <span class="nav-icon">🏛️</span>
+        <span>Inicio</span>
+      </button>
+      <button class="nav-item" id="nav-inversiones" onclick="switchMainTab('inversiones')">
+        <span class="nav-icon">📈</span>
+        <span>Mis Inversiones</span>
+      </button>
+      <button class="nav-item" id="nav-historial" onclick="switchMainTab('historial')">
+        <span class="nav-icon">🧾</span>
+        <span>Historial</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL INGRESAR (DEPÓSITO) -->
+  <div id="modal-deposit" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">Ingresar Saldo (CVU)</div>
+        <button class="modal-close" onclick="closeModal('modal-deposit')">✕</button>
+      </div>
+      <div class="info-box">
+        Transfiere el monto que deseas invertir al siguiente CVU oficial y luego informa los datos de tu transferencia para acreditarlo:
+        <div class="cvu-copy-row">
+          <span class="cvu-text" id="official-cvu">0000085700279591636723</span>
+          <button class="btn-copy" onclick="copyCVU()">Copiar CVU</button>
+        </div>
+      </div>
+      <form onsubmit="submitDeposit(event)">
+        <div class="form-group">
+          <label>Monto transferido (ARS)</label>
+          <input type="number" id="dep-amount" class="form-control" min="5000" placeholder="Ej: 15000" required />
+        </div>
+        <div class="form-group">
+          <label>Nombre del titular que transfiere</label>
+          <input type="text" id="dep-sender" class="form-control" placeholder="Nombre completo" required />
+        </div>
+        <div class="form-group">
+          <label>N° de comprobante / referencia</label>
+          <input type="text" id="dep-ref" class="form-control" placeholder="Ej: 98451230" required />
+        </div>
+        <button type="submit" class="btn-gold">Informar Transferencia</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL RETIRAR -->
+  <div id="modal-withdraw" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">Solicitar Retiro</div>
+        <button class="modal-close" onclick="closeModal('modal-withdraw')">✕</button>
+      </div>
+      <div class="info-box">
+        • Horario habilitado: <strong>Lunes a Viernes de 09:00 a 21:00 hs</strong>.<br/>
+        • Requisito: Tener <strong>al menos 1 plan activo</strong> vigente.<br/>
+        • Máximo 1 retiro por día (sin solicitudes pendientes previas).<br/>
+        • Mínimo <strong>$5.000 ARS</strong> • Comisión operativa del <strong>10%</strong>.
+      </div>
+      <div id="withdraw-guard-msg" class="info-box hidden" style="border-color:#ef4444; color:#fca5a5;"></div>
+      <form id="withdraw-form" onsubmit="submitWithdraw(event)">
+        <div class="form-group">
+          <label>Monto a retirar (Mínimo $5.000)</label>
+          <input type="number" id="with-amount" class="form-control" min="5000" placeholder="5000" oninput="updateWithdrawPreview()" required />
+        </div>
+        <div class="info-box" id="withdraw-preview">
+          Comisión (10%): <strong>$0</strong><br/>
+          Recibes neto en tu cuenta: <strong style="color:#4ade80;">$0</strong>
+        </div>
+        <button type="submit" class="btn-gold" id="btn-submit-withdraw">Confirmar Retiro</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TUS DATOS (PERFIL + BONO ÚNICO $5.000) -->
+  <div id="modal-profile" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">Tus Datos de Cobro</div>
+        <button class="modal-close" onclick="closeModal('modal-profile')">✕</button>
+      </div>
+      <div class="info-box" id="welcome-bonus-banner">
+        🎁 Completa tu CBU/CVU o Alias por primera vez y recibe un <strong>Bono de Bienvenida único de $5.000 ARS</strong>.
+      </div>
+      <form onsubmit="saveProfileData(event)">
+        <div class="form-group">
+          <label>Titular de la cuenta (registrado)</label>
+          <input type="text" id="prof-fullname" class="form-control" readonly style="opacity:0.75;" />
+        </div>
+        <div class="form-group">
+          <label>DNI / CUIL</label>
+          <input type="text" id="prof-dni" class="form-control" placeholder="Ej: 20384561239" required />
+        </div>
+        <div class="form-group">
+          <label>CBU / CVU o Alias de cobro</label>
+          <input type="text" id="prof-cbu" class="form-control" placeholder="Ingresa tu CBU, CVU o Alias" required />
+        </div>
+        <button type="submit" class="btn-gold">Guardar Datos</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, addDoc,
+      collection, query, where, getDocs, increment
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyChYwcIp5ZWKHtNI9RGnkMxcDIpd32CZ7g",
+      authDomain: "zentra-e466d.firebaseapp.com",
+      projectId: "zentra-e466d",
+      storageBucket: "zentra-e466d.firebasestorage.app",
+      messagingSenderId: "479280219503",
+      appId: "1:479280219503:web:7eb88ce88f47503728949a",
+      measurementId: "G-FBWWK18J6V"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const PLANS = [
+      { id: 1, name: "Plan Apple", ticker: "AAPL", desc: "Plan Inicial • iPhone, Mac y Ecosistema", price: 15000, days: 5, daily: 2000, isInitial: true, img: "plan1.png" },
+      { id: 2, name: "Plan Logitech", ticker: "LOGI", desc: "Periféricos y Hardware Gaming", price: 25000, days: 30, daily: 1250, isInitial: false, img: "plan2.png" },
+      { id: 3, name: "Plan Lenovo", ticker: "LNVGY", desc: "Notebooks ThinkPad y PCs", price: 45000, days: 30, daily: 2250, isInitial: false, img: "plan3.png" },
+      { id: 4, name: "Plan AMD", ticker: "AMD", desc: "Procesadores Ryzen y Gráficos", price: 60000, days: 30, daily: 3000, isInitial: false, img: "plan4.png" },
+      { id: 5, name: "Plan Nintendo", ticker: "NTDOY", desc: "Consolas Switch y Franquicias", price: 100000, days: 30, daily: 5000, isInitial: false, img: "plan5.png" },
+      { id: 6, name: "Plan Sony", ticker: "SONY", desc: "PlayStation y Tecnología Audio/Video", price: 150000, days: 30, daily: 7500, isInitial: false, img: "plan6.png" },
+      { id: 7, name: "Plan Intel", ticker: "INTC", desc: "Microprocesadores y Centros de Datos", price: 200000, days: 30, daily: 10000, isInitial: false, img: "plan7.png" },
+      { id: 8, name: "Plan Samsung", ticker: "SSNLF", desc: "Smartphones Galaxy y Pantallas OLED", price: 300000, days: 30, daily: 15000, isInitial: false, img: "plan8.png" },
+      { id: 9, name: "Plan NVIDIA", ticker: "NVDA", desc: "Tarjetas Gráficas e Inteligencia Artificial", price: 400000, days: 30, daily: 20000, isInitial: false, img: "plan9.png" },
+      { id: 10, name: "Plan Microsoft", ticker: "MSFT", desc: "Xbox, Windows y Nube Azure", price: 500000, days: 30, daily: 25000, isInitial: false, img: "plan10.png" }
+    ];
+
+    let authMode = "login";
+    let currentUser = null;
+    let userInvestments = [];
+    let userHistory = [];
+    let balanceHidden = false;
+
+    const formatARS = (num) => "$ " + Number(num || 0).toLocaleString("es-AR");
+    const getTodayKey = () => {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    };
+
+    window.switchAuthTab = (mode) => {
+      authMode = mode;
+      document.getElementById("tab-login").classList.toggle("active", mode === "login");
+      document.getElementById("tab-register").classList.toggle("active", mode === "register");
+      document.getElementById("group-fullname").classList.toggle("hidden", mode === "login");
+      document.getElementById("auth-submit-btn").textContent = mode === "login" ? "Ingresar a TechCapital" : "Crear Cuenta";
+    };
+
+    window.handleAuthSubmit = async (e) => {
+      e.preventDefault();
+      const phone = document.getElementById("auth-phone").value.replace(/\D/g, "");
+      const password = document.getElementById("auth-password").value.trim();
+      const fullName = document.getElementById("auth-fullname").value.trim();
+
+      if (phone.length < 8) return alert("Ingresa un número de celular válido.");
+
+      const userRef = doc(db, "users", phone);
+      const snap = await getDoc(userRef);
+
+      if (authMode === "register") {
+        if (!fullName) return alert("Ingresa tu nombre completo como figura en tu cuenta bancaria.");
+        if (snap.exists()) return alert("Ese número de celular ya está registrado. Inicia sesión.");
+
+        const newUser = {
+          phone,
+          password,
+          fullName,
+          balance: 0,
+          totalYield: 0,
+          welcomeBonusClaimed: false,
+          initialPlanUsed: false,
+          lastDailyBonus: "",
+          dni: "",
+          cbu: "",
+          createdAt: Date.now()
+        };
+        await setDoc(userRef, newUser);
+        localStorage.setItem("tc_phone", phone);
+        await loadUserSession(phone);
+      } else {
+        if (!snap.exists()) return alert("Celular no registrado. Crea una cuenta primero.");
+        const data = snap.data();
+        if (data.password !== password) return alert("Contraseña incorrecta.");
+        localStorage.setItem("tc_phone", phone);
+        await loadUserSession(phone);
+      }
+    };
+
+    window.logoutUser = () => {
+      localStorage.removeItem("tc_phone");
+      currentUser = null;
+      document.getElementById("app-screen").classList.add("hidden");
+      document.getElementById("auth-screen").classList.remove("hidden");
+    };
+
+    async function loadUserSession(phone) {
+      const userRef = doc(db, "users", phone);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) return logoutUser();
+
+      currentUser = snap.data();
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-screen").classList.remove("hidden");
+
+      await syncDailyProfits();
+      await refreshAllData();
+    }
+
+    // SINCRONIZACIÓN AUTOMÁTICA CADA 24 HS
+    async function syncDailyProfits() {
+      const qInv = query(collection(db, "investments"), where("phone", "==", currentUser.phone), where("status", "==", "active"));
+      const invSnap = await getDocs(qInv);
+      const now = Date.now();
+      const MS_24H = 24 * 60 * 60 * 1000;
+
+      let totalCredited = 0;
+
+      for (const d of invSnap.docs) {
+        const inv = d.data();
+        const elapsedDays = Math.floor((now - inv.activatedAt) / MS_24H);
+        const targetDays = Math.min(elapsedDays, inv.durationDays);
+        const pendingDays = targetDays - (inv.daysPaid || 0);
+
+        if (pendingDays > 0) {
+          const dailyEarned = pendingDays * inv.dailyProfit;
+          const isFinished = targetDays >= inv.durationDays;
+          const capitalReturn = isFinished ? inv.amount : 0;
+          const payout = dailyEarned + capitalReturn;
+
+          totalCredited += payout;
+
+          await updateDoc(doc(db, "investments", d.id), {
+            daysPaid: targetDays,
+            status: isFinished ? "completed" : "active"
+          });
+
+          await addHistoryRecord(
+            currentUser.phone,
+            isFinished ? `Finalización ${inv.planName} (+${pendingDays}d + Capital)` : `Ganancia diaria ${inv.planName} (${pendingDays} día/s)`,
+            payout,
+            "completed"
+          );
+        }
+      }
+
+      if (totalCredited > 0) {
+        await updateDoc(doc(db, "users", currentUser.phone), {
+          balance: increment(totalCredited),
+          totalYield: increment(totalCredited)
+        });
+      }
+    }
+
+    async function refreshAllData() {
+      const userSnap = await getDoc(doc(db, "users", currentUser.phone));
+      currentUser = userSnap.data();
+
+      // Actualizar saldo y rendimiento
+      document.getElementById("wallet-balance").textContent = balanceHidden ? "$ ••••••" : formatARS(currentUser.balance);
+      document.getElementById("wallet-total-yield").textContent = formatARS(currentUser.totalYield);
+
+      // Botón bono diario
+      const dailyBtn = document.getElementById("btn-daily-bonus");
+      if (currentUser.lastDailyBonus === getTodayKey()) {
+        dailyBtn.disabled = true;
+        dailyBtn.textContent = "Cobrado hoy ✓";
+      } else {
+        dailyBtn.disabled = false;
+        dailyBtn.textContent = "Reclamar $150";
+      }
+
+      // Cargar inversiones
+      const qInv = query(collection(db, "investments"), where("phone", "==", currentUser.phone));
+      const invSnap = await getDocs(qInv);
+      userInvestments = invSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      const activeCount = userInvestments.filter(i => i.status === "active").length;
+      document.getElementById("active-slots-badge").textContent = `Activos: ${activeCount} / 2`;
+
+      renderPlans(activeCount);
+      renderActiveInvestments();
+
+      // Cargar historial
+      const qHist = query(collection(db, "history"), where("phone", "==", currentUser.phone));
+      const histSnap = await getDocs(qHist);
+      userHistory = histSnap.docs.map(d => d.data()).sort((a, b) => b.createdAt - a.createdAt);
+      renderHistory();
+    }
+
+    function renderPlans(activeCount) {
+      const container = document.getElementById("plans-container");
+      container.innerHTML = PLANS.map(plan => {
+        const totalReturn = (plan.daily * plan.days) + plan.price;
+        let disabled = false;
+        let btnText = `Activar por ${formatARS(plan.price)}`;
+
+        if (plan.isInitial && currentUser.initialPlanUsed) {
+          disabled = true;
+          btnText = "Plan Inicial Ya Utilizado";
+        } else if (!plan.isInitial && activeCount >= 2) {
+          disabled = true;
+          btnText = "Límite de 2 activos alcanzado";
+        }
+
+        return `
+          <div class="plan-card ${plan.isInitial ? 'initial-plan' : ''}">
+            <div class="plan-top">
+              <div class="plan-img-box">
+                <img src="${plan.img}" alt="${plan.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                <span class="plan-ticker-fallback" style="display:none;">${plan.ticker}</span>
+              </div>
+              <div class="plan-meta">
+                <span class="plan-tag">${plan.isInitial ? 'Plan 1 • Único (1 vez)' : 'Plan ' + plan.id + ' • ' + plan.ticker}</span>
+                <div class="plan-name">${plan.name}</div>
+                <div class="plan-sub">${plan.desc}</div>
+              </div>
+            </div>
+            <div class="plan-grid">
+              <div>
+                <div class="plan-stat-label">Inversión</div>
+                <div class="plan-stat-val">${formatARS(plan.price)}</div>
+              </div>
+              <div>
+                <div class="plan-stat-label">Ganancia/Día</div>
+                <div class="plan-stat-val">${formatARS(plan.daily)}</div>
+              </div>
+              <div>
+                <div class="plan-stat-label">Total (${plan.days}d)</div>
+                <div class="plan-stat-val">${formatARS(totalReturn)}</div>
+              </div>
+            </div>
+            <button class="btn-invest" ${disabled ? "disabled" : ""} onclick="activatePlan(${plan.id})">${btnText}</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.activatePlan = async (planId) => {
+      const plan = PLANS.find(p => p.id === planId);
+      if (!plan) return;
+
+      const activeNonInitial = userInvestments.filter(i => i.status === "active" && !i.isInitial).length;
+      if (plan.isInitial && currentUser.initialPlanUsed) return alert("El Plan Apple inicial solo se puede adquirir una vez.");
+      if (!plan.isInitial && activeNonInitial >= 2) return alert("Ya tienes 2 planes activos en simultáneo. Espera a que finalice uno.");
+      if (currentUser.balance < plan.price) return alert("Saldo insuficiente. Ingresa saldo para activar este plan.");
+
+      if (!confirm(`¿Confirmas activar ${plan.name} por ${formatARS(plan.price)}?`)) return;
+
+      await updateDoc(doc(db, "users", currentUser.phone), {
+        balance: increment(-plan.price),
+        ...(plan.isInitial ? { initialPlanUsed: true } : {})
+      });
+
+      await addDoc(collection(db, "investments"), {
+        phone: currentUser.phone,
+        planId: plan.id,
+        planName: plan.name,
+        ticker: plan.ticker,
+        img: plan.img,
+        amount: plan.price,
+        dailyProfit: plan.daily,
+        durationDays: plan.days,
+        daysPaid: 0,
+        isInitial: plan.isInitial,
+        status: "active",
+        activatedAt: Date.now()
+      });
+
+      await addHistoryRecord(currentUser.phone, `Activación ${plan.name}`, -plan.price, "completed");
+      alert(`¡${plan.name} activado con éxito! Recibirás ${formatARS(plan.daily)} cada 24 hs.`);
+      await refreshAllData();
+      switchMainTab("inversiones");
+    };
+
+    function renderActiveInvestments() {
+      const container = document.getElementById("active-investments-container");
+      if (userInvestments.length === 0) {
+        container.innerHTML = `<div class="empty-state">Aún no tienes planes activados.<br/>Elige un plan en Inicio para comenzar a generar rendimientos diarios.</div>`;
+        return;
+      }
+
+      const sorted = [...userInvestments].sort((a, b) => b.activatedAt - a.activatedAt);
+      container.innerHTML = sorted.map(inv => {
+        const pct = Math.min(100, Math.round(((inv.daysPaid || 0) / inv.durationDays) * 100));
+        const remaining = Math.max(0, inv.durationDays - (inv.daysPaid || 0));
+        return `
+          <div class="active-card">
+            <div class="plan-top">
+              <div class="plan-img-box">
+                <img src="${inv.img}" alt="${inv.planName}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                <span class="plan-ticker-fallback" style="display:none;">${inv.ticker}</span>
+              </div>
+              <div class="plan-meta">
+                <span class="plan-tag">${inv.status === "active" ? "En curso" : "Finalizado ✓"}</span>
+                <div class="plan-name">${inv.planName} (${formatARS(inv.amount)})</div>
+                <div class="plan-sub">Rinde ${formatARS(inv.dailyProfit)} cada 24 hs</div>
+              </div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-labels">
+                <span>Día ${inv.daysPaid || 0} de ${inv.durationDays}</span>
+                <span>${inv.status === "active" ? `Faltan ${remaining} días` : "Capital devuelto"}</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderHistory() {
+      const container = document.getElementById("history-container");
+      if (userHistory.length === 0) {
+        container.innerHTML = `<div class="empty-state">Todavía no hay movimientos registrados en tu cuenta.</div>`;
+        return;
+      }
+
+      container.innerHTML = userHistory.map(item => {
+        const isPos = item.amount >= 0;
+        const dateStr = new Date(item.createdAt).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" });
+        const statusHtml = item.status === "pending"
+          ? `<span class="status-pill status-pending">Pendiente</span>`
+          : `<span class="status-pill status-done">Acreditado / Listo</span>`;
+
+        return `
+          <div class="history-item">
+            <div>
+              <div class="history-title">${item.title}</div>
+              <div class="history-date">${dateStr}</div>
+            </div>
+            <div class="history-amount">
+              <div class="${isPos ? 'amt-plus' : 'amt-minus'}">${isPos ? '+' : ''}${formatARS(item.amount)}</div>
+              ${statusHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function addHistoryRecord(phone, title, amount, status) {
+      await addDoc(collection(db, "history"), {
+        phone,
+        title,
+        amount,
+        status,
+        createdAt: Date.now()
+      });
+    }
+
+    // BONO DIARIO $150
+    window.claimDailyBonus = async () => {
+      const today = getTodayKey();
+      if (currentUser.lastDailyBonus === today) return;
+
+      await updateDoc(doc(db, "users", currentUser.phone), {
+        balance: increment(150),
+        lastDailyBonus: today
+      });
+      await addHistoryRecord(currentUser.phone, "Bono diario por ingreso", 150, "completed");
+      alert("¡Recibiste $150 ARS de bono diario!");
+      await refreshAllData();
+    };
+
+    // DEPÓSITOS
+    window.openDepositModal = () => document.getElementById("modal-deposit").classList.remove("hidden");
+    window.copyCVU = () => {
+      navigator.clipboard.writeText("0000085700279591636723");
+      alert("CVU copiado al portapapeles.");
+    };
+
+    window.submitDeposit = async (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById("dep-amount").value);
+      const sender = document.getElementById("dep-sender").value.trim();
+      const ref = document.getElementById("dep-ref").value.trim();
+
+      await addDoc(collection(db, "deposits"), {
+        phone: currentUser.phone,
+        amount,
+        sender,
+        reference: ref,
+        status: "pending",
+        createdAt: Date.now()
+      });
+
+      await addHistoryRecord(currentUser.phone, `Ingreso informado (Ref: ${ref})`, amount, "pending");
+      closeModal("modal-deposit");
+      e.target.reset();
+      alert("Transferencia informada. Una vez verificada se acreditará en tu saldo.");
+      await refreshAllData();
+    };
+
+    // RETIROS (REGLAS ESTRICTAS)
+    window.openWithdrawModal = async () => {
+      const modal = document.getElementById("modal-withdraw");
+      const guard = document.getElementById("withdraw-guard-msg");
+      const form = document.getElementById("withdraw-form");
+      modal.classList.remove("hidden");
+
+      const now = new Date();
+      const day = now.getDay(); // 0 Dom, 6 Sab
+      const hour = now.getHours();
+
+      const hasActivePlan = userInvestments.some(i => i.status === "active");
+      const qWith = query(collection(db, "withdrawals"), where("phone", "==", currentUser.phone));
+      const withSnap = await getDocs(qWith);
+      const withdrawals = withSnap.docs.map(d => d.data());
+
+      const hasPending = withdrawals.some(w => w.status === "pending");
+      const todayKey = getTodayKey();
+      const alreadyToday = withdrawals.some(w => w.dateKey === todayKey);
+
+      let blockReason = "";
+      if (!currentUser.cbu) {
+        blockReason = "Primero debes completar tu CBU/CVU en la sección 'Tus datos'.";
+      } else if (!hasActivePlan) {
+        blockReason = "Debes tener al menos 1 plan activo vigente para poder solicitar un retiro.";
+      } else if (day === 0 || day === 6 || hour < 9 || hour >= 21) {
+        blockReason = "Los retiros están habilitados únicamente de Lunes a Viernes de 09:00 a 21:00 hs.";
+      } else if (hasPending) {
+        blockReason = "Ya tienes una solicitud de retiro pendiente. Debes aguardar a que pase a 'retirado' para pedir otra.";
+      } else if (alreadyToday) {
+        blockReason = "Ya realizaste el límite de 1 solicitud de retiro por el día de hoy.";
+      }
+
+      if (blockReason) {
+        guard.textContent = blockReason;
+        guard.classList.remove("hidden");
+        form.classList.add("hidden");
+      } else {
+        guard.classList.add("hidden");
+        form.classList.remove("hidden");
+      }
+    };
+
+    window.updateWithdrawPreview = () => {
+      const val = Number(document.getElementById("with-amount").value) || 0;
+      const fee = Math.round(val * 0.10);
+      const net = Math.max(0, val - fee);
+      document.getElementById("withdraw-preview").innerHTML = `
+        Comisión operativa (10%): <strong>${formatARS(fee)}</strong><br/>
+        Recibes neto en tu cuenta: <strong style="color:#4ade80;">${formatARS(net)}</strong>
+      `;
+    };
+
+    window.submitWithdraw = async (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById("with-amount").value);
+      if (amount < 5000) return alert("El monto mínimo de retiro es de $5.000 ARS.");
+      if (amount > currentUser.balance) return alert("Saldo insuficiente.");
+
+      const fee = Math.round(amount * 0.10);
+      const netAmount = amount - fee;
+
+      await updateDoc(doc(db, "users", currentUser.phone), {
+        balance: increment(-amount)
+      });
+
+      await addDoc(collection(db, "withdrawals"), {
+        phone: currentUser.phone,
+        fullName: currentUser.fullName,
+        cbu: currentUser.cbu,
+        amountRequested: amount,
+        fee,
+        netAmount,
+        status: "pending",
+        dateKey: getTodayKey(),
+        createdAt: Date.now()
+      });
+
+      await addHistoryRecord(currentUser.phone, `Retiro solicitado (Neto: ${formatARS(netAmount)})`, -amount, "pending");
+      closeModal("modal-withdraw");
+      e.target.reset();
+      alert(`Solicitud enviada. Recibirás ${formatARS(netAmount)} netos en tu cuenta registrada.`);
+      await refreshAllData();
+    };
+
+    // TUS DATOS + BONO ÚNICO $5.000
+    window.openProfileModal = () => {
+      document.getElementById("prof-fullname").value = currentUser.fullName;
+      document.getElementById("prof-dni").value = currentUser.dni || "";
+      document.getElementById("prof-cbu").value = currentUser.cbu || "";
+
+      if (currentUser.welcomeBonusClaimed) {
+        document.getElementById("welcome-bonus-banner").innerHTML = "✅ Datos verificados. Tu bono único de bienvenida de $5.000 ARS ya fue acreditado.";
+      }
+      document.getElementById("modal-profile").classList.remove("hidden");
+    };
+
+    window.saveProfileData = async (e) => {
+      e.preventDefault();
+      const dni = document.getElementById("prof-dni").value.trim();
+      const cbu = document.getElementById("prof-cbu").value.trim();
+      const giveBonus = !currentUser.welcomeBonusClaimed;
+
+      await updateDoc(doc(db, "users", currentUser.phone), {
+        dni,
+        cbu,
+        ...(giveBonus ? { welcomeBonusClaimed: true, balance: increment(5000) } : {})
+      });
+
+      if (giveBonus) {
+        await addHistoryRecord(currentUser.phone, "Bono de bienvenida único", 5000, "completed");
+        alert("¡Datos guardados! Se acreditaron $5.000 ARS de Bono de Bienvenida.");
+      } else {
+        alert("Datos de cobro actualizados correctamente.");
+      }
+
+      closeModal("modal-profile");
+      await refreshAllData();
+    };
+
+    // UI HELPERS
+    window.toggleBalanceVisibility = () => {
+      balanceHidden = !balanceHidden;
+      document.getElementById("wallet-balance").textContent = balanceHidden ? "$ ••••••" : formatARS(currentUser.balance);
+    };
+
+    window.switchMainTab = (tab) => {
+      ["inicio", "inversiones", "historial"].forEach(t => {
+        document.getElementById(`sec-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
+      });
+    };
+
+    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
+
+    // AUTO-LOGIN SI YA INICIÓ SESIÓN ANTES
+    const savedPhone = localStorage.getItem("tc_phone");
+    if (savedPhone) {
+      loadUserSession(savedPhone);
+    }
+  </script>
+</body>
+</html>
