@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#22060a" />
+  <meta name="theme-color" content="#190407" />
   <title>TechCapital</title>
   <style>
     :root {
       --bg-dark: #190407;
       --bg-burgundy: #2a080d;
       --card-burgundy: #3b0d14;
-      --card-border: rgba(245, 185, 66, 0.25);
+      --card-border: rgba(245, 185, 66, 0.28);
       --gold: #f5b942;
       --gold-light: #ffe08a;
       --gold-dark: #c98e1e;
       --silver: #cbd5e1;
       --text-main: #f8fafc;
-      --text-muted: #cbd5e1;
       --success: #22c55e;
       --danger: #ef4444;
     }
@@ -33,10 +32,38 @@
       background: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-burgundy) 100%);
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: 85px;
+      padding-bottom: 88px;
     }
 
     .hidden { display: none !important; }
+
+    /* CUSTOM TOAST */
+    #custom-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120%);
+      width: 92%;
+      max-width: 440px;
+      background: linear-gradient(135deg, #3b0d14, #22060a);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+    #custom-toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    #custom-toast.error {
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
 
     /* AUTH SCREEN */
     #auth-screen {
@@ -51,12 +78,12 @@
 
     .brand-header {
       text-align: center;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
     .brand-logo-wrap {
-      width: 96px;
-      height: 96px;
+      width: 94px;
+      height: 94px;
       margin: 0 auto 12px;
       border-radius: 22px;
       background: linear-gradient(135deg, #e2e8f0, #94a3b8);
@@ -172,10 +199,28 @@
       cursor: pointer;
       box-shadow: 0 4px 15px rgba(245, 185, 66, 0.3);
       transition: transform 0.15s;
+      display: block;
+      text-align: center;
+      text-decoration: none;
     }
 
     .btn-gold:active {
       transform: scale(0.98);
+    }
+
+    .btn-outline-gold {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      background: rgba(245, 185, 66, 0.12);
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: block;
+      text-align: center;
+      text-decoration: none;
     }
 
     /* APP CONTAINER */
@@ -189,7 +234,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 14px 18px;
-      background: rgba(25, 4, 7, 0.85);
+      background: rgba(25, 4, 7, 0.88);
       backdrop-filter: blur(10px);
       position: sticky;
       top: 0;
@@ -241,9 +286,9 @@
       padding: 16px;
     }
 
-    /* WALLET CARD (MERCADO PAGO STYLE IN BURGUNDY & GOLD) */
+    /* WALLET CARD */
     .wallet-wrapper {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .wallet-tab-pill {
@@ -327,11 +372,37 @@
       font-weight: 700;
       cursor: pointer;
       text-align: center;
-      transition: background 0.2s;
     }
 
-    .wallet-action-btn:active {
-      background: rgba(245, 185, 66, 0.28);
+    /* COMMUNITY & SUPPORT BAR */
+    .community-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .comm-card {
+      background: var(--card-burgundy);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      text-decoration: none;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .comm-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .comm-sub {
+      font-size: 10.5px;
+      color: var(--silver);
     }
 
     /* DAILY CHECK-IN BANNER */
@@ -401,8 +472,6 @@
       border-radius: 18px;
       padding: 15px;
       margin-bottom: 14px;
-      position: relative;
-      overflow: hidden;
     }
 
     .plan-card.initial-plan {
@@ -510,6 +579,49 @@
       cursor: not-allowed;
     }
 
+    /* MI PLANTEL (REFERIDOS) */
+    .plantel-hero {
+      background: linear-gradient(145deg, #420f17 0%, #2a080d 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .plantel-code-box {
+      background: var(--bg-dark);
+      border: 1px dashed var(--gold);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0;
+    }
+
+    .plantel-code {
+      font-family: monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+    }
+
+    .plantel-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .p-stat-card {
+      background: rgba(25, 4, 7, 0.65);
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
+
     /* ACTIVE INVESTMENTS */
     .active-card {
       background: var(--card-burgundy);
@@ -591,7 +703,7 @@
     .status-pending { background: rgba(245, 185, 66, 0.2); color: var(--gold); }
     .status-done { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
 
-    /* BOTTOM NAV */
+    /* BOTTOM NAV (4 PESTAÑAS) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -602,8 +714,8 @@
       background: #190407;
       border-top: 1px solid var(--card-border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 6px 12px;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px 12px;
       z-index: 30;
     }
 
@@ -615,7 +727,7 @@
       flex-direction: column;
       align-items: center;
       gap: 4px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -626,14 +738,14 @@
     }
 
     .nav-icon {
-      font-size: 20px;
+      font-size: 19px;
     }
 
     /* MODALS */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -647,7 +759,7 @@
       width: 100%;
       max-width: 480px;
       padding: 22px 20px 28px;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
     }
 
@@ -676,7 +788,7 @@
     }
 
     .info-box {
-      background: rgba(25, 4, 7, 0.7);
+      background: rgba(25, 4, 7, 0.72);
       border: 1px solid var(--card-border);
       border-radius: 12px;
       padding: 12px;
@@ -708,7 +820,7 @@
       background: var(--gold);
       color: #190407;
       border: none;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 8px;
       font-size: 11px;
       font-weight: 800;
@@ -724,6 +836,9 @@
   </style>
 </head>
 <body>
+
+  <!-- NOTIFICACIÓN PROPIA -->
+  <div id="custom-toast"></div>
 
   <!-- PANTALLA DE ACCESO -->
   <div id="auth-screen">
@@ -757,6 +872,11 @@
           <input type="password" id="auth-password" class="form-control" placeholder="••••••••" required />
         </div>
 
+        <div class="form-group hidden" id="group-invite">
+          <label>Código de invitación (obligatorio)</label>
+          <input type="text" id="auth-invite-code" class="form-control" placeholder="Ej: TC-84920" style="text-transform: uppercase;" />
+        </div>
+
         <button type="submit" class="btn-gold" id="auth-submit-btn">Ingresar a TechCapital</button>
       </form>
     </div>
@@ -782,7 +902,7 @@
           <div class="wallet-balance-row">
             <div class="balance-display">
               <div class="balance-amount" id="wallet-balance">$ 0</div>
-              <button class="eye-btn" onclick="toggleBalanceVisibility()" id="eye-toggle">👁️</button>
+              <button class="eye-btn" onclick="toggleBalanceVisibility()">👁️</button>
             </div>
           </div>
           <div class="wallet-yield-sub">
@@ -795,6 +915,18 @@
             <button class="wallet-action-btn" onclick="openProfileModal()">Tus datos</button>
           </div>
         </div>
+      </div>
+
+      <!-- ACCESOS TELEGRAM: SOPORTE Y GRUPO -->
+      <div class="community-grid">
+        <a href="https://t.me/fabian4n" target="_blank" rel="noopener" class="comm-card">
+          <span class="comm-title">🎧 Soporte Oficial</span>
+          <span class="comm-sub">Lun a Vie • 09:00 a 21:00 hs</span>
+        </a>
+        <a href="https://t.me/+pzpJ7NVFvSxjMDFh" target="_blank" rel="noopener" class="comm-card">
+          <span class="comm-title">💬 Grupo Oficial</span>
+          <span class="comm-sub">Comunidad TechCapital</span>
+        </a>
       </div>
 
       <!-- BONO DIARIO -->
@@ -823,7 +955,51 @@
       <div id="active-investments-container"></div>
     </main>
 
-    <!-- SECCIÓN 3: HISTORIAL -->
+    <!-- SECCIÓN 3: MI PLANTEL (INVITADOS) -->
+    <main id="sec-plantel" class="section-content hidden">
+      <div class="section-title">
+        <span>Mi Plantel</span>
+        <span class="section-badge">Comisión 10%</span>
+      </div>
+
+      <div class="plantel-hero">
+        <div style="font-size:13.5px; color:var(--silver); line-height:1.45;">
+          Invita usuarios con tu código único. Cuando realicen su depósito, recibes automáticamente el <strong style="color:var(--gold-light);">10% del saldo ingresado</strong> (ej. si ingresa $15.000, recibes $1.500).
+        </div>
+
+        <div class="plantel-code-box">
+          <div>
+            <div style="font-size:10.5px; color:var(--silver);">TU CÓDIGO ÚNICO</div>
+            <div class="plantel-code" id="my-invite-code">TC-00000</div>
+          </div>
+          <button class="btn-copy" onclick="copyInviteCode()">Copiar Código</button>
+        </div>
+
+        <button class="btn-outline-gold" onclick="copyInviteLink()">🔗 Copiar Enlace de Invitación Directo</button>
+
+        <div class="plantel-stats">
+          <div class="p-stat-card">
+            <div class="plan-stat-label">Invitados</div>
+            <div class="plan-stat-val" id="plantel-total">0</div>
+          </div>
+          <div class="p-stat-card">
+            <div class="plan-stat-label">Con Depósito</div>
+            <div class="plan-stat-val" id="plantel-active">0</div>
+          </div>
+          <div class="p-stat-card">
+            <div class="plan-stat-label">Comisiones</div>
+            <div class="plan-stat-val" id="plantel-earned">$ 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>Integrantes de Mi Plantel</span>
+      </div>
+      <div id="plantel-list-container"></div>
+    </main>
+
+    <!-- SECCIÓN 4: HISTORIAL -->
     <main id="sec-historial" class="section-content hidden">
       <div class="section-title">
         <span>Historial de Movimientos</span>
@@ -831,7 +1007,7 @@
       <div id="history-container"></div>
     </main>
 
-    <!-- NAVEGACIÓN INFERIOR -->
+    <!-- NAVEGACIÓN INFERIOR (4 PESTAÑAS) -->
     <nav class="bottom-nav">
       <button class="nav-item active" id="nav-inicio" onclick="switchMainTab('inicio')">
         <span class="nav-icon">🏛️</span>
@@ -839,7 +1015,11 @@
       </button>
       <button class="nav-item" id="nav-inversiones" onclick="switchMainTab('inversiones')">
         <span class="nav-icon">📈</span>
-        <span>Mis Inversiones</span>
+        <span>Inversiones</span>
+      </button>
+      <button class="nav-item" id="nav-plantel" onclick="switchMainTab('plantel')">
+        <span class="nav-icon">🤝</span>
+        <span>Mi Plantel</span>
       </button>
       <button class="nav-item" id="nav-historial" onclick="switchMainTab('historial')">
         <span class="nav-icon">🧾</span>
@@ -848,7 +1028,7 @@
     </nav>
   </div>
 
-  <!-- MODAL INGRESAR (DEPÓSITO) -->
+  <!-- MODAL INGRESAR (DEPÓSITO + NOTIFICACIÓN TELEGRAM) -->
   <div id="modal-deposit" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
@@ -856,11 +1036,15 @@
         <button class="modal-close" onclick="closeModal('modal-deposit')">✕</button>
       </div>
       <div class="info-box">
-        Transfiere el monto que deseas invertir al siguiente CVU oficial y luego informa los datos de tu transferencia para acreditarlo:
+        1. Transfiere el monto al siguiente CVU oficial:<br/>
         <div class="cvu-copy-row">
           <span class="cvu-text" id="official-cvu">0000085700279591636723</span>
           <button class="btn-copy" onclick="copyCVU()">Copiar CVU</button>
         </div>
+        2. Completa el formulario y envía tu comprobante al canal de acreditaciones en Telegram:
+        <a href="https://t.me/techcapital0" target="_blank" rel="noopener" class="btn-outline-gold" style="margin-top:8px;">
+          📲 Notificar ingreso a @techcapital0
+        </a>
       </div>
       <form onsubmit="submitDeposit(event)">
         <div class="form-group">
@@ -875,12 +1059,27 @@
           <label>N° de comprobante / referencia</label>
           <input type="text" id="dep-ref" class="form-control" placeholder="Ej: 98451230" required />
         </div>
-        <button type="submit" class="btn-gold">Informar Transferencia</button>
+        <button type="submit" class="btn-gold">Registrar Transferencia</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL RETIRAR -->
+  <!-- MODAL CONFIRMACIÓN PROPIA DE INVERSIÓN -->
+  <div id="modal-confirm-plan" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">Confirmar Activación</div>
+        <button class="modal-close" onclick="closeModal('modal-confirm-plan')">✕</button>
+      </div>
+      <div class="info-box" id="confirm-plan-details"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button class="btn-outline-gold" onclick="closeModal('modal-confirm-plan')">Cancelar</button>
+        <button class="btn-gold" id="btn-confirm-plan-action">Activar Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RETIRAR (1 RETIRO POR DÍA HÁBIL LUN-VIE 09:00 A 18:00 HS + CONTRASEÑA) -->
   <div id="modal-withdraw" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
@@ -888,9 +1087,10 @@
         <button class="modal-close" onclick="closeModal('modal-withdraw')">✕</button>
       </div>
       <div class="info-box">
-        • Horario habilitado: <strong>Lunes a Viernes de 09:00 a 21:00 hs</strong>.<br/>
+        • Horario de retiros: <strong>Lunes a Viernes de 09:00 a 18:00 hs</strong>.<br/>
+        • Atención y soporte: <strong>Lunes a Viernes de 09:00 a 21:00 hs</strong> (<a href="https://t.me/fabian4n" target="_blank" style="color:var(--gold);">@fabian4n</a>).<br/>
         • Requisito: Tener <strong>al menos 1 plan activo</strong> vigente.<br/>
-        • Máximo 1 retiro por día (sin solicitudes pendientes previas).<br/>
+        • Límite: <strong>1 retiro por día</strong> (sin esperar 24 hs entre días hábiles, pero sin solicitudes pendientes previas).<br/>
         • Mínimo <strong>$5.000 ARS</strong> • Comisión operativa del <strong>10%</strong>.
       </div>
       <div id="withdraw-guard-msg" class="info-box hidden" style="border-color:#ef4444; color:#fca5a5;"></div>
@@ -898,6 +1098,10 @@
         <div class="form-group">
           <label>Monto a retirar (Mínimo $5.000)</label>
           <input type="number" id="with-amount" class="form-control" min="5000" placeholder="5000" oninput="updateWithdrawPreview()" required />
+        </div>
+        <div class="form-group">
+          <label>Confirma tu contraseña de acceso</label>
+          <input type="password" id="with-password" class="form-control" placeholder="Ingresa tu contraseña" required />
         </div>
         <div class="info-box" id="withdraw-preview">
           Comisión (10%): <strong>$0</strong><br/>
@@ -973,57 +1177,110 @@
     let currentUser = null;
     let userInvestments = [];
     let userHistory = [];
+    let myReferrals = [];
     let balanceHidden = false;
+    let toastTimer = null;
 
     const formatARS = (num) => "$ " + Number(num || 0).toLocaleString("es-AR");
+
+    // HORA Y FECHA EXACTA DE ARGENTINA (SIN ESPERA DE 24 HS, 1 RETIRO POR DÍA CALENDARIO)
+    function getArgentinaNow() {
+      const str = new Date().toLocaleString("en-US", { timeZone: "America/Argentina/Buenos_Aires" });
+      return new Date(str);
+    }
+
     const getTodayKey = () => {
-      const now = new Date();
+      const now = getArgentinaNow();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     };
+
+    window.showToast = (msg, isError = false) => {
+      const toast = document.getElementById("custom-toast");
+      toast.textContent = msg;
+      toast.classList.toggle("error", isError);
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3600);
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const refParam = urlParams.get("ref");
+    if (refParam) {
+      setTimeout(() => {
+        switchAuthTab("register");
+        document.getElementById("auth-invite-code").value = refParam.toUpperCase();
+      }, 100);
+    }
 
     window.switchAuthTab = (mode) => {
       authMode = mode;
       document.getElementById("tab-login").classList.toggle("active", mode === "login");
       document.getElementById("tab-register").classList.toggle("active", mode === "register");
       document.getElementById("group-fullname").classList.toggle("hidden", mode === "login");
-      document.getElementById("auth-submit-btn").textContent = mode === "login" ? "Ingresar a TechCapital" : "Crear Cuenta";
+      document.getElementById("group-invite").classList.toggle("hidden", mode === "login");
+      document.getElementById("auth-submit-btn").textContent = mode === "login" ? "Ingresar a TechCapital" : "Crear Cuenta en TechCapital";
     };
+
+    function generateUniqueInviteCode(phone) {
+      const suffix = phone.slice(-4);
+      const rand = Math.floor(10 + Math.random() * 89);
+      return `TC-${suffix}${rand}`;
+    }
 
     window.handleAuthSubmit = async (e) => {
       e.preventDefault();
       const phone = document.getElementById("auth-phone").value.replace(/\D/g, "");
       const password = document.getElementById("auth-password").value.trim();
       const fullName = document.getElementById("auth-fullname").value.trim();
+      const inviteCodeInput = document.getElementById("auth-invite-code").value.trim().toUpperCase();
 
-      if (phone.length < 8) return alert("Ingresa un número de celular válido.");
+      if (phone.length < 8) return showToast("Ingresa un número de celular válido.", true);
 
       const userRef = doc(db, "users", phone);
       const snap = await getDoc(userRef);
 
       if (authMode === "register") {
-        if (!fullName) return alert("Ingresa tu nombre completo como figura en tu cuenta bancaria.");
-        if (snap.exists()) return alert("Ese número de celular ya está registrado. Inicia sesión.");
+        if (!fullName) return showToast("Ingresa tu nombre completo como figura en tu cuenta.", true);
+        if (!inviteCodeInput) return showToast("El código de invitación es obligatorio para registrarte.", true);
+        if (snap.exists()) return showToast("Ese número de celular ya está registrado.", true);
 
+        let inviterPhone = "";
+        if (inviteCodeInput !== "TC-ADMIN") {
+          const qRef = query(collection(db, "users"), where("inviteCode", "==", inviteCodeInput));
+          const refSnap = await getDocs(qRef);
+          if (refSnap.empty) {
+            return showToast("El código de invitación ingresado no existe.", true);
+          }
+          inviterPhone = refSnap.docs[0].data().phone;
+        }
+
+        const myCode = generateUniqueInviteCode(phone);
         const newUser = {
           phone,
           password,
           fullName,
+          inviteCode: myCode,
+          invitedByCode: inviteCodeInput,
+          invitedByPhone: inviterPhone,
+          referralCommissionEarned: 0,
           balance: 0,
           totalYield: 0,
           welcomeBonusClaimed: false,
           initialPlanUsed: false,
           lastDailyBonus: "",
+          lastWithdrawalDate: "",
           dni: "",
           cbu: "",
           createdAt: Date.now()
         };
         await setDoc(userRef, newUser);
         localStorage.setItem("tc_phone", phone);
+        showToast("¡Bienvenido a TechCapital!");
         await loadUserSession(phone);
       } else {
-        if (!snap.exists()) return alert("Celular no registrado. Crea una cuenta primero.");
+        if (!snap.exists()) return showToast("Celular no registrado. Crea una cuenta primero.", true);
         const data = snap.data();
-        if (data.password !== password) return alert("Contraseña incorrecta.");
+        if (data.password !== password) return showToast("Contraseña incorrecta.", true);
         localStorage.setItem("tc_phone", phone);
         await loadUserSession(phone);
       }
@@ -1042,14 +1299,64 @@
       if (!snap.exists()) return logoutUser();
 
       currentUser = snap.data();
+
+      if (!currentUser.inviteCode) {
+        const generated = generateUniqueInviteCode(phone);
+        await updateDoc(userRef, { inviteCode: generated });
+        currentUser.inviteCode = generated;
+      }
+
       document.getElementById("auth-screen").classList.add("hidden");
       document.getElementById("app-screen").classList.remove("hidden");
 
       await syncDailyProfits();
+      await syncReferralCommissions();
       await refreshAllData();
     }
 
-    // SINCRONIZACIÓN AUTOMÁTICA CADA 24 HS
+    async function syncReferralCommissions() {
+      const qRefs = query(collection(db, "users"), where("invitedByPhone", "==", currentUser.phone));
+      const refSnap = await getDocs(qRefs);
+      myReferrals = refSnap.docs.map(d => d.data());
+
+      let newCommissions = 0;
+
+      for (const refUser of myReferrals) {
+        const qDeps = query(
+          collection(db, "deposits"),
+          where("phone", "==", refUser.phone),
+          where("status", "==", "completed")
+        );
+        const depSnap = await getDocs(qDeps);
+
+        for (const depDoc of depSnap.docs) {
+          const depData = depDoc.data();
+          if (!depData.commissionPaidToInviter) {
+            const comm = Math.round(Number(depData.amount || 0) * 0.10);
+            if (comm > 0) {
+              newCommissions += comm;
+              await updateDoc(doc(db, "deposits", depDoc.id), {
+                commissionPaidToInviter: true
+              });
+              await addHistoryRecord(
+                currentUser.phone,
+                `Comisión 10% Mi Plantel (${refUser.fullName})`,
+                comm,
+                "completed"
+              );
+            }
+          }
+        }
+      }
+
+      if (newCommissions > 0) {
+        await updateDoc(doc(db, "users", currentUser.phone), {
+          balance: increment(newCommissions),
+          referralCommissionEarned: increment(newCommissions)
+        });
+      }
+    }
+
     async function syncDailyProfits() {
       const qInv = query(collection(db, "investments"), where("phone", "==", currentUser.phone), where("status", "==", "active"));
       const invSnap = await getDocs(qInv);
@@ -1098,11 +1405,9 @@
       const userSnap = await getDoc(doc(db, "users", currentUser.phone));
       currentUser = userSnap.data();
 
-      // Actualizar saldo y rendimiento
       document.getElementById("wallet-balance").textContent = balanceHidden ? "$ ••••••" : formatARS(currentUser.balance);
       document.getElementById("wallet-total-yield").textContent = formatARS(currentUser.totalYield);
 
-      // Botón bono diario
       const dailyBtn = document.getElementById("btn-daily-bonus");
       if (currentUser.lastDailyBonus === getTodayKey()) {
         dailyBtn.disabled = true;
@@ -1112,25 +1417,24 @@
         dailyBtn.textContent = "Reclamar $150";
       }
 
-      // Cargar inversiones
       const qInv = query(collection(db, "investments"), where("phone", "==", currentUser.phone));
       const invSnap = await getDocs(qInv);
       userInvestments = invSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-      const activeCount = userInvestments.filter(i => i.status === "active").length;
-      document.getElementById("active-slots-badge").textContent = `Activos: ${activeCount} / 2`;
+      const activeNonInitial = userInvestments.filter(i => i.status === "active" && !i.isInitial).length;
+      document.getElementById("active-slots-badge").textContent = `Activos: ${activeNonInitial} / 2`;
 
-      renderPlans(activeCount);
+      renderPlans(activeNonInitial);
       renderActiveInvestments();
+      await renderPlantel();
 
-      // Cargar historial
       const qHist = query(collection(db, "history"), where("phone", "==", currentUser.phone));
       const histSnap = await getDocs(qHist);
       userHistory = histSnap.docs.map(d => d.data()).sort((a, b) => b.createdAt - a.createdAt);
       renderHistory();
     }
 
-    function renderPlans(activeCount) {
+    function renderPlans(activeNonInitial) {
       const container = document.getElementById("plans-container");
       container.innerHTML = PLANS.map(plan => {
         const totalReturn = (plan.daily * plan.days) + plan.price;
@@ -1140,7 +1444,7 @@
         if (plan.isInitial && currentUser.initialPlanUsed) {
           disabled = true;
           btnText = "Plan Inicial Ya Utilizado";
-        } else if (!plan.isInitial && activeCount >= 2) {
+        } else if (!plan.isInitial && activeNonInitial >= 2) {
           disabled = true;
           btnText = "Límite de 2 activos alcanzado";
         }
@@ -1172,22 +1476,33 @@
                 <div class="plan-stat-val">${formatARS(totalReturn)}</div>
               </div>
             </div>
-            <button class="btn-invest" ${disabled ? "disabled" : ""} onclick="activatePlan(${plan.id})">${btnText}</button>
+            <button class="btn-invest" ${disabled ? "disabled" : ""} onclick="promptActivatePlan(${plan.id})">${btnText}</button>
           </div>
         `;
       }).join("");
     }
 
-    window.activatePlan = async (planId) => {
+    window.promptActivatePlan = (planId) => {
       const plan = PLANS.find(p => p.id === planId);
       if (!plan) return;
 
       const activeNonInitial = userInvestments.filter(i => i.status === "active" && !i.isInitial).length;
-      if (plan.isInitial && currentUser.initialPlanUsed) return alert("El Plan Apple inicial solo se puede adquirir una vez.");
-      if (!plan.isInitial && activeNonInitial >= 2) return alert("Ya tienes 2 planes activos en simultáneo. Espera a que finalice uno.");
-      if (currentUser.balance < plan.price) return alert("Saldo insuficiente. Ingresa saldo para activar este plan.");
+      if (plan.isInitial && currentUser.initialPlanUsed) return showToast("El Plan Apple inicial solo se puede adquirir una vez.", true);
+      if (!plan.isInitial && activeNonInitial >= 2) return showToast("Ya tienes 2 planes activos en simultáneo.", true);
+      if (currentUser.balance < plan.price) return showToast("Saldo insuficiente. Ingresa saldo para activar este plan.", true);
 
-      if (!confirm(`¿Confirmas activar ${plan.name} por ${formatARS(plan.price)}?`)) return;
+      document.getElementById("confirm-plan-details").innerHTML = `
+        Estás por activar <strong>${plan.name}</strong>:<br/><br/>
+        • Inversión: <strong>${formatARS(plan.price)}</strong><br/>
+        • Ganancia diaria: <strong>${formatARS(plan.daily)} cada 24 hs</strong><br/>
+        • Duración: <strong>${plan.days} días</strong> (devolución de capital incluida al finalizar).
+      `;
+      document.getElementById("btn-confirm-plan-action").onclick = () => executeActivatePlan(plan);
+      document.getElementById("modal-confirm-plan").classList.remove("hidden");
+    };
+
+    async function executeActivatePlan(plan) {
+      closeModal("modal-confirm-plan");
 
       await updateDoc(doc(db, "users", currentUser.phone), {
         balance: increment(-plan.price),
@@ -1210,10 +1525,10 @@
       });
 
       await addHistoryRecord(currentUser.phone, `Activación ${plan.name}`, -plan.price, "completed");
-      alert(`¡${plan.name} activado con éxito! Recibirás ${formatARS(plan.daily)} cada 24 hs.`);
+      showToast(`¡${plan.name} activado! Recibirás ${formatARS(plan.daily)} cada 24 hs.`);
       await refreshAllData();
       switchMainTab("inversiones");
-    };
+    }
 
     function renderActiveInvestments() {
       const container = document.getElementById("active-investments-container");
@@ -1252,6 +1567,59 @@
         `;
       }).join("");
     }
+
+    async function renderPlantel() {
+      document.getElementById("my-invite-code").textContent = currentUser.inviteCode || "TC-00000";
+      document.getElementById("plantel-total").textContent = myReferrals.length;
+      document.getElementById("plantel-earned").textContent = formatARS(currentUser.referralCommissionEarned || 0);
+
+      const listContainer = document.getElementById("plantel-list-container");
+      if (myReferrals.length === 0) {
+        document.getElementById("plantel-active").textContent = "0";
+        listContainer.innerHTML = `<div class="empty-state">Aún no tienes invitados en tu plantel.<br/>Comparte tu código o enlace para ganar el 10% de sus depósitos.</div>`;
+        return;
+      }
+
+      let activeDepositors = 0;
+      const itemsHtml = [];
+
+      for (const ref of myReferrals) {
+        const qDeps = query(collection(db, "deposits"), where("phone", "==", ref.phone), where("status", "==", "completed"));
+        const depSnap = await getDocs(qDeps);
+        const totalDeposited = depSnap.docs.reduce((acc, d) => acc + Number(d.data().amount || 0), 0);
+        if (totalDeposited > 0) activeDepositors++;
+
+        const maskedPhone = ref.phone.slice(0, 3) + "••••" + ref.phone.slice(-3);
+        itemsHtml.push(`
+          <div class="history-item">
+            <div>
+              <div class="history-title">${ref.fullName}</div>
+              <div class="history-date">Cel: ${maskedPhone}</div>
+            </div>
+            <div class="history-amount">
+              ${totalDeposited > 0
+                ? `<div class="amt-plus">+${formatARS(Math.round(totalDeposited * 0.10))}</div><span class="status-pill status-done">Depósito activo</span>`
+                : `<span class="status-pill status-pending">Sin depósito aún</span>`}
+            </div>
+          </div>
+        `);
+      }
+
+      document.getElementById("plantel-active").textContent = activeDepositors;
+      listContainer.innerHTML = itemsHtml.join("");
+    }
+
+    window.copyInviteCode = () => {
+      navigator.clipboard.writeText(currentUser.inviteCode);
+      showToast("Código de invitación copiado.");
+    };
+
+    window.copyInviteLink = () => {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const link = `${baseUrl}?ref=${currentUser.inviteCode}`;
+      navigator.clipboard.writeText(link);
+      showToast("Enlace de invitación copiado al portapapeles.");
+    };
 
     function renderHistory() {
       const container = document.getElementById("history-container");
@@ -1292,7 +1660,6 @@
       });
     }
 
-    // BONO DIARIO $150
     window.claimDailyBonus = async () => {
       const today = getTodayKey();
       if (currentUser.lastDailyBonus === today) return;
@@ -1302,15 +1669,14 @@
         lastDailyBonus: today
       });
       await addHistoryRecord(currentUser.phone, "Bono diario por ingreso", 150, "completed");
-      alert("¡Recibiste $150 ARS de bono diario!");
+      showToast("¡Recibiste $150 ARS de bono diario!");
       await refreshAllData();
     };
 
-    // DEPÓSITOS
     window.openDepositModal = () => document.getElementById("modal-deposit").classList.remove("hidden");
     window.copyCVU = () => {
       navigator.clipboard.writeText("0000085700279591636723");
-      alert("CVU copiado al portapapeles.");
+      showToast("CVU oficial copiado al portapapeles.");
     };
 
     window.submitDeposit = async (e) => {
@@ -1325,26 +1691,28 @@
         sender,
         reference: ref,
         status: "pending",
+        commissionPaidToInviter: false,
         createdAt: Date.now()
       });
 
       await addHistoryRecord(currentUser.phone, `Ingreso informado (Ref: ${ref})`, amount, "pending");
       closeModal("modal-deposit");
       e.target.reset();
-      alert("Transferencia informada. Una vez verificada se acreditará en tu saldo.");
+      showToast("Transferencia registrada. Notifica tu comprobante a @techcapital0.");
       await refreshAllData();
     };
 
-    // RETIROS (REGLAS ESTRICTAS)
+    // RETIROS: 1 POR DÍA CALENDARIO (LUN-VIE 09:00 A 18:00 HS, SIN ESPERAR 24 HS) + CONTRASEÑA
     window.openWithdrawModal = async () => {
       const modal = document.getElementById("modal-withdraw");
       const guard = document.getElementById("withdraw-guard-msg");
       const form = document.getElementById("withdraw-form");
       modal.classList.remove("hidden");
 
-      const now = new Date();
-      const day = now.getDay(); // 0 Dom, 6 Sab
-      const hour = now.getHours();
+      const argNow = getArgentinaNow();
+      const day = argNow.getDay(); // 0 = Domingo, 6 = Sábado
+      const hour = argNow.getHours();
+      const todayKey = getTodayKey();
 
       const hasActivePlan = userInvestments.some(i => i.status === "active");
       const qWith = query(collection(db, "withdrawals"), where("phone", "==", currentUser.phone));
@@ -1352,20 +1720,19 @@
       const withdrawals = withSnap.docs.map(d => d.data());
 
       const hasPending = withdrawals.some(w => w.status === "pending");
-      const todayKey = getTodayKey();
-      const alreadyToday = withdrawals.some(w => w.dateKey === todayKey);
+      const alreadyToday = currentUser.lastWithdrawalDate === todayKey || withdrawals.some(w => w.dateKey === todayKey);
 
       let blockReason = "";
       if (!currentUser.cbu) {
         blockReason = "Primero debes completar tu CBU/CVU en la sección 'Tus datos'.";
       } else if (!hasActivePlan) {
         blockReason = "Debes tener al menos 1 plan activo vigente para poder solicitar un retiro.";
-      } else if (day === 0 || day === 6 || hour < 9 || hour >= 21) {
-        blockReason = "Los retiros están habilitados únicamente de Lunes a Viernes de 09:00 a 21:00 hs.";
+      } else if (day === 0 || day === 6 || hour < 9 || hour >= 18) {
+        blockReason = "Los retiros están habilitados únicamente de Lunes a Viernes de 09:00 a 18:00 hs.";
       } else if (hasPending) {
         blockReason = "Ya tienes una solicitud de retiro pendiente. Debes aguardar a que pase a 'retirado' para pedir otra.";
       } else if (alreadyToday) {
-        blockReason = "Ya realizaste el límite de 1 solicitud de retiro por el día de hoy.";
+        blockReason = "Ya realizaste tu retiro permitido por el día de hoy. Podrás solicitar otro el próximo día hábil desde las 09:00 hs.";
       }
 
       if (blockReason) {
@@ -1391,14 +1758,21 @@
     window.submitWithdraw = async (e) => {
       e.preventDefault();
       const amount = Number(document.getElementById("with-amount").value);
-      if (amount < 5000) return alert("El monto mínimo de retiro es de $5.000 ARS.");
-      if (amount > currentUser.balance) return alert("Saldo insuficiente.");
+      const passConfirm = document.getElementById("with-password").value.trim();
+      const todayKey = getTodayKey();
+
+      if (passConfirm !== currentUser.password) {
+        return showToast("La contraseña ingresada es incorrecta.", true);
+      }
+      if (amount < 5000) return showToast("El monto mínimo de retiro es de $5.000 ARS.", true);
+      if (amount > currentUser.balance) return showToast("Saldo insuficiente para este retiro.", true);
 
       const fee = Math.round(amount * 0.10);
       const netAmount = amount - fee;
 
       await updateDoc(doc(db, "users", currentUser.phone), {
-        balance: increment(-amount)
+        balance: increment(-amount),
+        lastWithdrawalDate: todayKey
       });
 
       await addDoc(collection(db, "withdrawals"), {
@@ -1409,18 +1783,17 @@
         fee,
         netAmount,
         status: "pending",
-        dateKey: getTodayKey(),
+        dateKey: todayKey,
         createdAt: Date.now()
       });
 
       await addHistoryRecord(currentUser.phone, `Retiro solicitado (Neto: ${formatARS(netAmount)})`, -amount, "pending");
       closeModal("modal-withdraw");
       e.target.reset();
-      alert(`Solicitud enviada. Recibirás ${formatARS(netAmount)} netos en tu cuenta registrada.`);
+      showToast(`Solicitud enviada. Recibirás ${formatARS(netAmount)} netos.`);
       await refreshAllData();
     };
 
-    // TUS DATOS + BONO ÚNICO $5.000
     window.openProfileModal = () => {
       document.getElementById("prof-fullname").value = currentUser.fullName;
       document.getElementById("prof-dni").value = currentUser.dni || "";
@@ -1446,23 +1819,22 @@
 
       if (giveBonus) {
         await addHistoryRecord(currentUser.phone, "Bono de bienvenida único", 5000, "completed");
-        alert("¡Datos guardados! Se acreditaron $5.000 ARS de Bono de Bienvenida.");
+        showToast("¡Datos guardados! Se acreditaron $5.000 ARS de Bono de Bienvenida.");
       } else {
-        alert("Datos de cobro actualizados correctamente.");
+        showToast("Datos de cobro actualizados correctamente.");
       }
 
       closeModal("modal-profile");
       await refreshAllData();
     };
 
-    // UI HELPERS
     window.toggleBalanceVisibility = () => {
       balanceHidden = !balanceHidden;
       document.getElementById("wallet-balance").textContent = balanceHidden ? "$ ••••••" : formatARS(currentUser.balance);
     };
 
     window.switchMainTab = (tab) => {
-      ["inicio", "inversiones", "historial"].forEach(t => {
+      ["inicio", "inversiones", "plantel", "historial"].forEach(t => {
         document.getElementById(`sec-${t}`).classList.toggle("hidden", t !== tab);
         document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
       });
@@ -1470,7 +1842,6 @@
 
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
 
-    // AUTO-LOGIN SI YA INICIÓ SESIÓN ANTES
     const savedPhone = localStorage.getItem("tc_phone");
     if (savedPhone) {
       loadUserSession(savedPhone);
