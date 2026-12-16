@@ -1150,7 +1150,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getFirestore, doc, getDoc, setDoc, updateDoc, addDoc,
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
       collection, query, where, getDocs, increment, runTransaction
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -1190,6 +1190,10 @@
     let balanceHidden = false;
     let toastTimer = null;
     let isBusy = false;
+
+    // SUBCOLECCIONES DENTRO DE CADA USUARIO (users/{phone}/history y users/{phone}/investments)
+    const userHistoryCol = (phone) => collection(db, "users", phone, "history");
+    const userInvestmentsCol = (phone) => collection(db, "users", phone, "investments");
 
     const formatARS = (num) => "$ " + Number(num || 0).toLocaleString("es-AR");
 
@@ -1313,6 +1317,29 @@
       document.getElementById("auth-screen").classList.remove("hidden");
     };
 
+    // MIGRACIÓN AUTOMÁTICA DE DATOS ANTIGUOS HACIA ADENTRO DE users/{phone}
+    async function migrateLegacyDataToUser(phone) {
+      // 1. Migrar historial viejo de la raíz a users/{phone}/history
+      const oldHistQ = query(collection(db, "history"), where("phone", "==", phone));
+      const oldHistSnap = await getDocs(oldHistQ);
+      for (const oldDoc of oldHistSnap.docs) {
+        const data = oldDoc.data();
+        const docId = `${data.createdAt || Date.now()}_${oldDoc.id.slice(0, 6)}`;
+        await setDoc(doc(userHistoryCol(phone), docId), data);
+        await deleteDoc(doc(db, "history", oldDoc.id));
+      }
+
+      // 2. Migrar inversiones viejas de la raíz a users/{phone}/investments
+      const oldInvQ = query(collection(db, "investments"), where("phone", "==", phone));
+      const oldInvSnap = await getDocs(oldInvQ);
+      for (const oldDoc of oldInvSnap.docs) {
+        const data = oldDoc.data();
+        const docId = `plan${data.planId}_${data.activatedAt || Date.now()}`;
+        await setDoc(doc(userInvestmentsCol(phone), docId), data);
+        await deleteDoc(doc(db, "investments", oldDoc.id));
+      }
+    }
+
     async function loadUserSession(phone) {
       const userRef = doc(db, "users", phone);
       const snap = await getDoc(userRef);
@@ -1329,9 +1356,32 @@
       document.getElementById("auth-screen").classList.add("hidden");
       document.getElementById("app-screen").classList.remove("hidden");
 
+      await migrateLegacyDataToUser(phone);
       await syncDailyProfits();
       await syncReferralCommissions();
+      await syncDepositsAndWithdrawalsStatus();
       await refreshAllData();
+    }
+
+    // SINCRONIZAR ESTADO DE DEPÓSITOS Y RETIROS APROBADOS EN EL HISTORIAL DEL USUARIO
+    async function syncDepositsAndWithdrawalsStatus() {
+      const qDeps = query(collection(db, "deposits"), where("phone", "==", currentUser.phone), where("status", "==", "completed"));
+      const depSnap = await getDocs(qDeps);
+      for (const d of depSnap.docs) {
+        const dep = d.data();
+        if (dep.historyId) {
+          await updateDoc(doc(userHistoryCol(currentUser.phone), dep.historyId), { status: "completed" }).catch(() => {});
+        }
+      }
+
+      const qWith = query(collection(db, "withdrawals"), where("phone", "==", currentUser.phone));
+      const withSnap = await getDocs(qWith);
+      for (const w of withSnap.docs) {
+        const wd = w.data();
+        if (wd.status !== "pending" && wd.historyId) {
+          await updateDoc(doc(userHistoryCol(currentUser.phone), wd.historyId), { status: "completed" }).catch(() => {});
+        }
+      }
     }
 
     async function syncReferralCommissions() {
@@ -1378,7 +1428,7 @@
     }
 
     async function syncDailyProfits() {
-      const qInv = query(collection(db, "investments"), where("phone", "==", currentUser.phone), where("status", "==", "active"));
+      const qInv = query(userInvestmentsCol(currentUser.phone), where("status", "==", "active"));
       const invSnap = await getDocs(qInv);
       const now = Date.now();
 
@@ -1398,7 +1448,7 @@
 
           totalCredited += payout;
 
-          await updateDoc(doc(db, "investments", d.id), {
+          await updateDoc(doc(userInvestmentsCol(currentUser.phone), d.id), {
             daysPaid: targetDays,
             status: isFinished ? "completed" : "active"
           });
@@ -1449,8 +1499,8 @@
 
       updateDailyBonusUI();
 
-      const qInv = query(collection(db, "investments"), where("phone", "==", currentUser.phone));
-      const invSnap = await getDocs(qInv);
+      // Leer inversiones desde users/{phone}/investments
+      const invSnap = await getDocs(userInvestmentsCol(currentUser.phone));
       userInvestments = invSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
       const activeNonInitial = userInvestments.filter(i => i.status === "active" && !i.isInitial).length;
@@ -1460,8 +1510,8 @@
       renderActiveInvestments();
       await renderPlantel();
 
-      const qHist = query(collection(db, "history"), where("phone", "==", currentUser.phone));
-      const histSnap = await getDocs(qHist);
+      // Leer historial desde users/{phone}/history
+      const histSnap = await getDocs(userHistoryCol(currentUser.phone));
       userHistory = histSnap.docs.map(d => d.data()).sort((a, b) => b.createdAt - a.createdAt);
       renderHistory();
     }
@@ -1555,8 +1605,9 @@
           });
         });
 
-        await addDoc(collection(db, "investments"), {
-          phone: currentUser.phone,
+        const now = Date.now();
+        const invId = `plan${plan.id}_${now}`;
+        await setDoc(doc(userInvestmentsCol(currentUser.phone), invId), {
           planId: plan.id,
           planName: plan.name,
           ticker: plan.ticker,
@@ -1567,7 +1618,7 @@
           daysPaid: 0,
           isInitial: plan.isInitial,
           status: "active",
-          activatedAt: Date.now()
+          activatedAt: now
         });
 
         await addHistoryRecord(currentUser.phone, `Activación ${plan.name}`, -plan.price, "completed");
@@ -1701,14 +1752,17 @@
       }).join("");
     }
 
+    // GUARDA EL MOVIMIENTO ADENTRO DE users/{phone}/history CON ID FECHADO
     async function addHistoryRecord(phone, title, amount, status) {
-      await addDoc(collection(db, "history"), {
-        phone,
+      const now = Date.now();
+      const histId = `${now}_${Math.floor(100 + Math.random() * 899)}`;
+      await setDoc(doc(userHistoryCol(phone), histId), {
         title,
         amount,
         status,
-        createdAt: Date.now()
+        createdAt: now
       });
+      return histId;
     }
 
     // BONO DIARIO CADA 24 HS EXACTAS + TRANSACCIÓN ATÓMICA ANTI DOBLE CLIC
@@ -1717,7 +1771,6 @@
       const dailyBtn = document.getElementById("btn-daily-bonus");
       if (isClaimingDaily || dailyBtn.disabled) return;
 
-      // Bloqueo instantáneo en el primer milisegundo del toque
       isClaimingDaily = true;
       dailyBtn.disabled = true;
       dailyBtn.textContent = "Procesando...";
@@ -1755,7 +1808,7 @@
       }
     };
 
-    // DEPÓSITOS
+    // DEPÓSITOS (ID IDENTIFICADO POR CELULAR: {phone}_{timestamp})
     window.openDepositModal = () => document.getElementById("modal-deposit").classList.remove("hidden");
     window.copyCVU = () => {
       navigator.clipboard.writeText("0000085700279591636723");
@@ -1773,18 +1826,22 @@
         const amount = Number(document.getElementById("dep-amount").value);
         const sender = document.getElementById("dep-sender").value.trim();
         const ref = document.getElementById("dep-ref").value.trim();
+        const now = Date.now();
 
-        await addDoc(collection(db, "deposits"), {
+        const histId = await addHistoryRecord(currentUser.phone, `Ingreso informado (Ref: ${ref})`, amount, "pending");
+
+        const depDocId = `${currentUser.phone}_${now}`;
+        await setDoc(doc(db, "deposits", depDocId), {
           phone: currentUser.phone,
           amount,
           sender,
           reference: ref,
+          historyId: histId,
           status: "pending",
           commissionPaidToInviter: false,
-          createdAt: Date.now()
+          createdAt: now
         });
 
-        await addHistoryRecord(currentUser.phone, `Ingreso informado (Ref: ${ref})`, amount, "pending");
         closeModal("modal-deposit");
         e.target.reset();
         showToast("Transferencia registrada. Notifica tu comprobante a @techcapital0.");
@@ -1870,6 +1927,7 @@
         const fee = Math.round(amount * 0.10);
         const netAmount = amount - fee;
         const userRef = doc(db, "users", currentUser.phone);
+        const now = Date.now();
 
         await runTransaction(db, async (tx) => {
           const snap = await tx.get(userRef);
@@ -1883,19 +1941,22 @@
           });
         });
 
-        await addDoc(collection(db, "withdrawals"), {
+        const histId = await addHistoryRecord(currentUser.phone, `Retiro solicitado (Neto: ${formatARS(netAmount)})`, -amount, "pending");
+
+        const withDocId = `${currentUser.phone}_${now}`;
+        await setDoc(doc(db, "withdrawals", withDocId), {
           phone: currentUser.phone,
           fullName: currentUser.fullName,
           cbu: currentUser.cbu,
           amountRequested: amount,
           fee,
           netAmount,
+          historyId: histId,
           status: "pending",
           dateKey: todayKey,
-          createdAt: Date.now()
+          createdAt: now
         });
 
-        await addHistoryRecord(currentUser.phone, `Retiro solicitado (Neto: ${formatARS(netAmount)})`, -amount, "pending");
         closeModal("modal-withdraw");
         e.target.reset();
         showToast(`Solicitud enviada. Recibirás ${formatARS(netAmount)} netos.`);
