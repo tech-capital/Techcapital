@@ -208,6 +208,11 @@
       transform: scale(0.98);
     }
 
+    .btn-gold:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     .btn-outline-gold {
       width: 100%;
       padding: 12px;
@@ -414,6 +419,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       margin-bottom: 20px;
     }
 
@@ -432,16 +438,17 @@
       background: var(--gold);
       color: #190407;
       border: none;
-      padding: 9px 14px;
+      padding: 10px 14px;
       border-radius: 10px;
       font-weight: 800;
       font-size: 12px;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .btn-daily:disabled {
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.14);
       color: var(--silver);
       cursor: not-allowed;
     }
@@ -579,7 +586,7 @@
       cursor: not-allowed;
     }
 
-    /* MI PLANTEL (REFERIDOS) */
+    /* MI PLANTEL */
     .plantel-hero {
       background: linear-gradient(145deg, #420f17 0%, #2a080d 100%);
       border: 1.5px solid var(--gold);
@@ -703,7 +710,7 @@
     .status-pending { background: rgba(245, 185, 66, 0.2); color: var(--gold); }
     .status-done { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
 
-    /* BOTTOM NAV (4 PESTAÑAS) */
+    /* BOTTOM NAV */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -929,11 +936,11 @@
         </a>
       </div>
 
-      <!-- BONO DIARIO -->
+      <!-- BONO DIARIO (CADA 24 HS EXACTAS + ANTI DOBLE CLIC) -->
       <div class="daily-banner">
         <div class="daily-info">
           <h4>Bono diario por ingreso</h4>
-          <p>Reclama $150 ARS cada día calendario</p>
+          <p id="daily-bonus-sub">Reclama $150 ARS cada 24 horas</p>
         </div>
         <button class="btn-daily" id="btn-daily-bonus" onclick="claimDailyBonus()">Reclamar $150</button>
       </div>
@@ -1028,7 +1035,7 @@
     </nav>
   </div>
 
-  <!-- MODAL INGRESAR (DEPÓSITO + NOTIFICACIÓN TELEGRAM) -->
+  <!-- MODAL INGRESAR -->
   <div id="modal-deposit" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
@@ -1059,7 +1066,7 @@
           <label>N° de comprobante / referencia</label>
           <input type="text" id="dep-ref" class="form-control" placeholder="Ej: 98451230" required />
         </div>
-        <button type="submit" class="btn-gold">Registrar Transferencia</button>
+        <button type="submit" class="btn-gold" id="btn-submit-deposit">Registrar Transferencia</button>
       </form>
     </div>
   </div>
@@ -1079,7 +1086,7 @@
     </div>
   </div>
 
-  <!-- MODAL RETIRAR (1 RETIRO POR DÍA HÁBIL LUN-VIE 09:00 A 18:00 HS + CONTRASEÑA) -->
+  <!-- MODAL RETIRAR -->
   <div id="modal-withdraw" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
@@ -1090,7 +1097,7 @@
         • Horario de retiros: <strong>Lunes a Viernes de 09:00 a 18:00 hs</strong>.<br/>
         • Atención y soporte: <strong>Lunes a Viernes de 09:00 a 21:00 hs</strong> (<a href="https://t.me/fabian4n" target="_blank" style="color:var(--gold);">@fabian4n</a>).<br/>
         • Requisito: Tener <strong>al menos 1 plan activo</strong> vigente.<br/>
-        • Límite: <strong>1 retiro por día</strong> (sin esperar 24 hs entre días hábiles, pero sin solicitudes pendientes previas).<br/>
+        • Límite: <strong>1 retiro por día</strong> (sin solicitudes pendientes previas).<br/>
         • Mínimo <strong>$5.000 ARS</strong> • Comisión operativa del <strong>10%</strong>.
       </div>
       <div id="withdraw-guard-msg" class="info-box hidden" style="border-color:#ef4444; color:#fca5a5;"></div>
@@ -1112,7 +1119,7 @@
     </div>
   </div>
 
-  <!-- MODAL TUS DATOS (PERFIL + BONO ÚNICO $5.000) -->
+  <!-- MODAL TUS DATOS -->
   <div id="modal-profile" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
@@ -1135,7 +1142,7 @@
           <label>CBU / CVU o Alias de cobro</label>
           <input type="text" id="prof-cbu" class="form-control" placeholder="Ingresa tu CBU, CVU o Alias" required />
         </div>
-        <button type="submit" class="btn-gold">Guardar Datos</button>
+        <button type="submit" class="btn-gold" id="btn-save-profile">Guardar Datos</button>
       </form>
     </div>
   </div>
@@ -1144,7 +1151,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, addDoc,
-      collection, query, where, getDocs, increment
+      collection, query, where, getDocs, increment, runTransaction
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1173,6 +1180,8 @@
       { id: 10, name: "Plan Microsoft", ticker: "MSFT", desc: "Xbox, Windows y Nube Azure", price: 500000, days: 30, daily: 25000, isInitial: false, img: "plan10.png" }
     ];
 
+    const MS_24H = 24 * 60 * 60 * 1000;
+
     let authMode = "login";
     let currentUser = null;
     let userInvestments = [];
@@ -1180,10 +1189,10 @@
     let myReferrals = [];
     let balanceHidden = false;
     let toastTimer = null;
+    let isBusy = false;
 
     const formatARS = (num) => "$ " + Number(num || 0).toLocaleString("es-AR");
 
-    // HORA Y FECHA EXACTA DE ARGENTINA (SIN ESPERA DE 24 HS, 1 RETIRO POR DÍA CALENDARIO)
     function getArgentinaNow() {
       const str = new Date().toLocaleString("en-US", { timeZone: "America/Argentina/Buenos_Aires" });
       return new Date(str);
@@ -1229,6 +1238,8 @@
 
     window.handleAuthSubmit = async (e) => {
       e.preventDefault();
+      if (isBusy) return;
+
       const phone = document.getElementById("auth-phone").value.replace(/\D/g, "");
       const password = document.getElementById("auth-password").value.trim();
       const fullName = document.getElementById("auth-fullname").value.trim();
@@ -1236,53 +1247,62 @@
 
       if (phone.length < 8) return showToast("Ingresa un número de celular válido.", true);
 
-      const userRef = doc(db, "users", phone);
-      const snap = await getDoc(userRef);
+      isBusy = true;
+      const submitBtn = document.getElementById("auth-submit-btn");
+      submitBtn.disabled = true;
 
-      if (authMode === "register") {
-        if (!fullName) return showToast("Ingresa tu nombre completo como figura en tu cuenta.", true);
-        if (!inviteCodeInput) return showToast("El código de invitación es obligatorio para registrarte.", true);
-        if (snap.exists()) return showToast("Ese número de celular ya está registrado.", true);
+      try {
+        const userRef = doc(db, "users", phone);
+        const snap = await getDoc(userRef);
 
-        let inviterPhone = "";
-        if (inviteCodeInput !== "TC-ADMIN") {
-          const qRef = query(collection(db, "users"), where("inviteCode", "==", inviteCodeInput));
-          const refSnap = await getDocs(qRef);
-          if (refSnap.empty) {
-            return showToast("El código de invitación ingresado no existe.", true);
+        if (authMode === "register") {
+          if (!fullName) return showToast("Ingresa tu nombre completo como figura en tu cuenta.", true);
+          if (!inviteCodeInput) return showToast("El código de invitación es obligatorio para registrarte.", true);
+          if (snap.exists()) return showToast("Ese número de celular ya está registrado.", true);
+
+          let inviterPhone = "";
+          if (inviteCodeInput !== "TC-ADMIN") {
+            const qRef = query(collection(db, "users"), where("inviteCode", "==", inviteCodeInput));
+            const refSnap = await getDocs(qRef);
+            if (refSnap.empty) {
+              return showToast("El código de invitación ingresado no existe.", true);
+            }
+            inviterPhone = refSnap.docs[0].data().phone;
           }
-          inviterPhone = refSnap.docs[0].data().phone;
-        }
 
-        const myCode = generateUniqueInviteCode(phone);
-        const newUser = {
-          phone,
-          password,
-          fullName,
-          inviteCode: myCode,
-          invitedByCode: inviteCodeInput,
-          invitedByPhone: inviterPhone,
-          referralCommissionEarned: 0,
-          balance: 0,
-          totalYield: 0,
-          welcomeBonusClaimed: false,
-          initialPlanUsed: false,
-          lastDailyBonus: "",
-          lastWithdrawalDate: "",
-          dni: "",
-          cbu: "",
-          createdAt: Date.now()
-        };
-        await setDoc(userRef, newUser);
-        localStorage.setItem("tc_phone", phone);
-        showToast("¡Bienvenido a TechCapital!");
-        await loadUserSession(phone);
-      } else {
-        if (!snap.exists()) return showToast("Celular no registrado. Crea una cuenta primero.", true);
-        const data = snap.data();
-        if (data.password !== password) return showToast("Contraseña incorrecta.", true);
-        localStorage.setItem("tc_phone", phone);
-        await loadUserSession(phone);
+          const myCode = generateUniqueInviteCode(phone);
+          const newUser = {
+            phone,
+            password,
+            fullName,
+            inviteCode: myCode,
+            invitedByCode: inviteCodeInput,
+            invitedByPhone: inviterPhone,
+            referralCommissionEarned: 0,
+            balance: 0,
+            totalYield: 0,
+            welcomeBonusClaimed: false,
+            initialPlanUsed: false,
+            lastDailyBonusAt: 0,
+            lastWithdrawalDate: "",
+            dni: "",
+            cbu: "",
+            createdAt: Date.now()
+          };
+          await setDoc(userRef, newUser);
+          localStorage.setItem("tc_phone", phone);
+          showToast("¡Bienvenido a TechCapital!");
+          await loadUserSession(phone);
+        } else {
+          if (!snap.exists()) return showToast("Celular no registrado. Crea una cuenta primero.", true);
+          const data = snap.data();
+          if (data.password !== password) return showToast("Contraseña incorrecta.", true);
+          localStorage.setItem("tc_phone", phone);
+          await loadUserSession(phone);
+        }
+      } finally {
+        isBusy = false;
+        submitBtn.disabled = false;
       }
     };
 
@@ -1361,7 +1381,6 @@
       const qInv = query(collection(db, "investments"), where("phone", "==", currentUser.phone), where("status", "==", "active"));
       const invSnap = await getDocs(qInv);
       const now = Date.now();
-      const MS_24H = 24 * 60 * 60 * 1000;
 
       let totalCredited = 0;
 
@@ -1401,6 +1420,26 @@
       }
     }
 
+    function updateDailyBonusUI() {
+      const dailyBtn = document.getElementById("btn-daily-bonus");
+      const dailySub = document.getElementById("daily-bonus-sub");
+      const lastClaim = Number(currentUser.lastDailyBonusAt || 0);
+      const elapsed = Date.now() - lastClaim;
+
+      if (lastClaim > 0 && elapsed < MS_24H) {
+        const remainingMs = MS_24H - elapsed;
+        const hrs = Math.floor(remainingMs / (1000 * 60 * 60));
+        const mins = Math.ceil((remainingMs % (1000 * 60 * 60)) / (1000 * 60));
+        dailyBtn.disabled = true;
+        dailyBtn.textContent = `Faltan ${hrs}h ${mins}m`;
+        dailySub.textContent = "Disponible cada 24 horas exactas";
+      } else {
+        dailyBtn.disabled = false;
+        dailyBtn.textContent = "Reclamar $150";
+        dailySub.textContent = "Reclama $150 ARS cada 24 horas";
+      }
+    }
+
     async function refreshAllData() {
       const userSnap = await getDoc(doc(db, "users", currentUser.phone));
       currentUser = userSnap.data();
@@ -1408,14 +1447,7 @@
       document.getElementById("wallet-balance").textContent = balanceHidden ? "$ ••••••" : formatARS(currentUser.balance);
       document.getElementById("wallet-total-yield").textContent = formatARS(currentUser.totalYield);
 
-      const dailyBtn = document.getElementById("btn-daily-bonus");
-      if (currentUser.lastDailyBonus === getTodayKey()) {
-        dailyBtn.disabled = true;
-        dailyBtn.textContent = "Cobrado hoy ✓";
-      } else {
-        dailyBtn.disabled = false;
-        dailyBtn.textContent = "Reclamar $150";
-      }
+      updateDailyBonusUI();
 
       const qInv = query(collection(db, "investments"), where("phone", "==", currentUser.phone));
       const invSnap = await getDocs(qInv);
@@ -1497,37 +1529,56 @@
         • Ganancia diaria: <strong>${formatARS(plan.daily)} cada 24 hs</strong><br/>
         • Duración: <strong>${plan.days} días</strong> (devolución de capital incluida al finalizar).
       `;
-      document.getElementById("btn-confirm-plan-action").onclick = () => executeActivatePlan(plan);
+      const actionBtn = document.getElementById("btn-confirm-plan-action");
+      actionBtn.disabled = false;
+      actionBtn.onclick = () => executeActivatePlan(plan);
       document.getElementById("modal-confirm-plan").classList.remove("hidden");
     };
 
     async function executeActivatePlan(plan) {
+      if (isBusy) return;
+      isBusy = true;
+      document.getElementById("btn-confirm-plan-action").disabled = true;
       closeModal("modal-confirm-plan");
 
-      await updateDoc(doc(db, "users", currentUser.phone), {
-        balance: increment(-plan.price),
-        ...(plan.isInitial ? { initialPlanUsed: true } : {})
-      });
+      try {
+        const userRef = doc(db, "users", currentUser.phone);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(userRef);
+          const data = snap.data();
+          if (data.balance < plan.price) throw new Error("SALDO_INSUFICIENTE");
+          if (plan.isInitial && data.initialPlanUsed) throw new Error("YA_USADO");
 
-      await addDoc(collection(db, "investments"), {
-        phone: currentUser.phone,
-        planId: plan.id,
-        planName: plan.name,
-        ticker: plan.ticker,
-        img: plan.img,
-        amount: plan.price,
-        dailyProfit: plan.daily,
-        durationDays: plan.days,
-        daysPaid: 0,
-        isInitial: plan.isInitial,
-        status: "active",
-        activatedAt: Date.now()
-      });
+          tx.update(userRef, {
+            balance: data.balance - plan.price,
+            ...(plan.isInitial ? { initialPlanUsed: true } : {})
+          });
+        });
 
-      await addHistoryRecord(currentUser.phone, `Activación ${plan.name}`, -plan.price, "completed");
-      showToast(`¡${plan.name} activado! Recibirás ${formatARS(plan.daily)} cada 24 hs.`);
-      await refreshAllData();
-      switchMainTab("inversiones");
+        await addDoc(collection(db, "investments"), {
+          phone: currentUser.phone,
+          planId: plan.id,
+          planName: plan.name,
+          ticker: plan.ticker,
+          img: plan.img,
+          amount: plan.price,
+          dailyProfit: plan.daily,
+          durationDays: plan.days,
+          daysPaid: 0,
+          isInitial: plan.isInitial,
+          status: "active",
+          activatedAt: Date.now()
+        });
+
+        await addHistoryRecord(currentUser.phone, `Activación ${plan.name}`, -plan.price, "completed");
+        showToast(`¡${plan.name} activado! Recibirás ${formatARS(plan.daily)} cada 24 hs.`);
+        await refreshAllData();
+        switchMainTab("inversiones");
+      } catch (err) {
+        showToast("No se pudo activar el plan. Verifica tu saldo.", true);
+      } finally {
+        isBusy = false;
+      }
     }
 
     function renderActiveInvestments() {
@@ -1660,19 +1711,51 @@
       });
     }
 
+    // BONO DIARIO CADA 24 HS EXACTAS + TRANSACCIÓN ATÓMICA ANTI DOBLE CLIC
+    let isClaimingDaily = false;
     window.claimDailyBonus = async () => {
-      const today = getTodayKey();
-      if (currentUser.lastDailyBonus === today) return;
+      const dailyBtn = document.getElementById("btn-daily-bonus");
+      if (isClaimingDaily || dailyBtn.disabled) return;
 
-      await updateDoc(doc(db, "users", currentUser.phone), {
-        balance: increment(150),
-        lastDailyBonus: today
-      });
-      await addHistoryRecord(currentUser.phone, "Bono diario por ingreso", 150, "completed");
-      showToast("¡Recibiste $150 ARS de bono diario!");
-      await refreshAllData();
+      // Bloqueo instantáneo en el primer milisegundo del toque
+      isClaimingDaily = true;
+      dailyBtn.disabled = true;
+      dailyBtn.textContent = "Procesando...";
+
+      try {
+        const userRef = doc(db, "users", currentUser.phone);
+        const now = Date.now();
+
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(userRef);
+          const data = snap.data();
+          const lastClaim = Number(data.lastDailyBonusAt || 0);
+
+          if (lastClaim > 0 && (now - lastClaim) < MS_24H) {
+            throw new Error("AUN_NO_PASARON_24H");
+          }
+
+          tx.update(userRef, {
+            balance: Number(data.balance || 0) + 150,
+            lastDailyBonusAt: now
+          });
+        });
+
+        await addHistoryRecord(currentUser.phone, "Bono diario (cada 24 hs)", 150, "completed");
+        showToast("¡Recibiste $150 ARS! Próximo cobro en 24 horas.");
+      } catch (err) {
+        if (err.message === "AUN_NO_PASARON_24H") {
+          showToast("Ya cobraste tu bono. Debes esperar 24 horas desde el último cobro.", true);
+        } else {
+          showToast("Error al acreditar el bono. Intenta nuevamente.", true);
+        }
+      } finally {
+        isClaimingDaily = false;
+        await refreshAllData();
+      }
     };
 
+    // DEPÓSITOS
     window.openDepositModal = () => document.getElementById("modal-deposit").classList.remove("hidden");
     window.copyCVU = () => {
       navigator.clipboard.writeText("0000085700279591636723");
@@ -1681,28 +1764,38 @@
 
     window.submitDeposit = async (e) => {
       e.preventDefault();
-      const amount = Number(document.getElementById("dep-amount").value);
-      const sender = document.getElementById("dep-sender").value.trim();
-      const ref = document.getElementById("dep-ref").value.trim();
+      if (isBusy) return;
+      isBusy = true;
+      const btn = document.getElementById("btn-submit-deposit");
+      btn.disabled = true;
 
-      await addDoc(collection(db, "deposits"), {
-        phone: currentUser.phone,
-        amount,
-        sender,
-        reference: ref,
-        status: "pending",
-        commissionPaidToInviter: false,
-        createdAt: Date.now()
-      });
+      try {
+        const amount = Number(document.getElementById("dep-amount").value);
+        const sender = document.getElementById("dep-sender").value.trim();
+        const ref = document.getElementById("dep-ref").value.trim();
 
-      await addHistoryRecord(currentUser.phone, `Ingreso informado (Ref: ${ref})`, amount, "pending");
-      closeModal("modal-deposit");
-      e.target.reset();
-      showToast("Transferencia registrada. Notifica tu comprobante a @techcapital0.");
-      await refreshAllData();
+        await addDoc(collection(db, "deposits"), {
+          phone: currentUser.phone,
+          amount,
+          sender,
+          reference: ref,
+          status: "pending",
+          commissionPaidToInviter: false,
+          createdAt: Date.now()
+        });
+
+        await addHistoryRecord(currentUser.phone, `Ingreso informado (Ref: ${ref})`, amount, "pending");
+        closeModal("modal-deposit");
+        e.target.reset();
+        showToast("Transferencia registrada. Notifica tu comprobante a @techcapital0.");
+        await refreshAllData();
+      } finally {
+        isBusy = false;
+        btn.disabled = false;
+      }
     };
 
-    // RETIROS: 1 POR DÍA CALENDARIO (LUN-VIE 09:00 A 18:00 HS, SIN ESPERAR 24 HS) + CONTRASEÑA
+    // RETIROS
     window.openWithdrawModal = async () => {
       const modal = document.getElementById("modal-withdraw");
       const guard = document.getElementById("withdraw-guard-msg");
@@ -1710,7 +1803,7 @@
       modal.classList.remove("hidden");
 
       const argNow = getArgentinaNow();
-      const day = argNow.getDay(); // 0 = Domingo, 6 = Sábado
+      const day = argNow.getDay();
       const hour = argNow.getHours();
       const todayKey = getTodayKey();
 
@@ -1757,6 +1850,8 @@
 
     window.submitWithdraw = async (e) => {
       e.preventDefault();
+      if (isBusy) return;
+
       const amount = Number(document.getElementById("with-amount").value);
       const passConfirm = document.getElementById("with-password").value.trim();
       const todayKey = getTodayKey();
@@ -1767,33 +1862,53 @@
       if (amount < 5000) return showToast("El monto mínimo de retiro es de $5.000 ARS.", true);
       if (amount > currentUser.balance) return showToast("Saldo insuficiente para este retiro.", true);
 
-      const fee = Math.round(amount * 0.10);
-      const netAmount = amount - fee;
+      isBusy = true;
+      const btn = document.getElementById("btn-submit-withdraw");
+      btn.disabled = true;
 
-      await updateDoc(doc(db, "users", currentUser.phone), {
-        balance: increment(-amount),
-        lastWithdrawalDate: todayKey
-      });
+      try {
+        const fee = Math.round(amount * 0.10);
+        const netAmount = amount - fee;
+        const userRef = doc(db, "users", currentUser.phone);
 
-      await addDoc(collection(db, "withdrawals"), {
-        phone: currentUser.phone,
-        fullName: currentUser.fullName,
-        cbu: currentUser.cbu,
-        amountRequested: amount,
-        fee,
-        netAmount,
-        status: "pending",
-        dateKey: todayKey,
-        createdAt: Date.now()
-      });
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(userRef);
+          const data = snap.data();
+          if (data.lastWithdrawalDate === todayKey) throw new Error("YA_RETIRO_HOY");
+          if (data.balance < amount) throw new Error("SALDO_INSUFICIENTE");
 
-      await addHistoryRecord(currentUser.phone, `Retiro solicitado (Neto: ${formatARS(netAmount)})`, -amount, "pending");
-      closeModal("modal-withdraw");
-      e.target.reset();
-      showToast(`Solicitud enviada. Recibirás ${formatARS(netAmount)} netos.`);
-      await refreshAllData();
+          tx.update(userRef, {
+            balance: data.balance - amount,
+            lastWithdrawalDate: todayKey
+          });
+        });
+
+        await addDoc(collection(db, "withdrawals"), {
+          phone: currentUser.phone,
+          fullName: currentUser.fullName,
+          cbu: currentUser.cbu,
+          amountRequested: amount,
+          fee,
+          netAmount,
+          status: "pending",
+          dateKey: todayKey,
+          createdAt: Date.now()
+        });
+
+        await addHistoryRecord(currentUser.phone, `Retiro solicitado (Neto: ${formatARS(netAmount)})`, -amount, "pending");
+        closeModal("modal-withdraw");
+        e.target.reset();
+        showToast(`Solicitud enviada. Recibirás ${formatARS(netAmount)} netos.`);
+        await refreshAllData();
+      } catch (err) {
+        showToast("No se pudo procesar el retiro. Verifica tu saldo o límite diario.", true);
+      } finally {
+        isBusy = false;
+        btn.disabled = false;
+      }
     };
 
+    // TUS DATOS
     window.openProfileModal = () => {
       document.getElementById("prof-fullname").value = currentUser.fullName;
       document.getElementById("prof-dni").value = currentUser.dni || "";
@@ -1807,27 +1922,45 @@
 
     window.saveProfileData = async (e) => {
       e.preventDefault();
-      const dni = document.getElementById("prof-dni").value.trim();
-      const cbu = document.getElementById("prof-cbu").value.trim();
-      const giveBonus = !currentUser.welcomeBonusClaimed;
+      if (isBusy) return;
+      isBusy = true;
+      const btn = document.getElementById("btn-save-profile");
+      btn.disabled = true;
 
-      await updateDoc(doc(db, "users", currentUser.phone), {
-        dni,
-        cbu,
-        ...(giveBonus ? { welcomeBonusClaimed: true, balance: increment(5000) } : {})
-      });
+      try {
+        const dni = document.getElementById("prof-dni").value.trim();
+        const cbu = document.getElementById("prof-cbu").value.trim();
+        const userRef = doc(db, "users", currentUser.phone);
+        let gaveBonus = false;
 
-      if (giveBonus) {
-        await addHistoryRecord(currentUser.phone, "Bono de bienvenida único", 5000, "completed");
-        showToast("¡Datos guardados! Se acreditaron $5.000 ARS de Bono de Bienvenida.");
-      } else {
-        showToast("Datos de cobro actualizados correctamente.");
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(userRef);
+          const data = snap.data();
+          gaveBonus = !data.welcomeBonusClaimed;
+
+          tx.update(userRef, {
+            dni,
+            cbu,
+            ...(gaveBonus ? { welcomeBonusClaimed: true, balance: Number(data.balance || 0) + 5000 } : {})
+          });
+        });
+
+        if (gaveBonus) {
+          await addHistoryRecord(currentUser.phone, "Bono de bienvenida único", 5000, "completed");
+          showToast("¡Datos guardados! Se acreditaron $5.000 ARS de Bono de Bienvenida.");
+        } else {
+          showToast("Datos de cobro actualizados correctamente.");
+        }
+
+        closeModal("modal-profile");
+        await refreshAllData();
+      } finally {
+        isBusy = false;
+        btn.disabled = false;
       }
-
-      closeModal("modal-profile");
-      await refreshAllData();
     };
 
+    // UI HELPERS
     window.toggleBalanceVisibility = () => {
       balanceHidden = !balanceHidden;
       document.getElementById("wallet-balance").textContent = balanceHidden ? "$ ••••••" : formatARS(currentUser.balance);
