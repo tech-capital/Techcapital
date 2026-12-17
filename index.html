@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#190407" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <title>TechCapital</title>
   <style>
     :root {
@@ -1043,28 +1045,24 @@
         <button class="modal-close" onclick="closeModal('modal-deposit')">✕</button>
       </div>
       <div class="info-box">
-        1. Transfiere el monto al siguiente CVU oficial:<br/>
+        1. Transfiere el monto (a partir de <strong>$10.000 ARS</strong>) al siguiente CVU oficial:<br/>
         <div class="cvu-copy-row">
           <span class="cvu-text" id="official-cvu">0000085700279591636723</span>
           <button class="btn-copy" onclick="copyCVU()">Copiar CVU</button>
         </div>
-        2. Completa el formulario y envía tu comprobante al canal de acreditaciones en Telegram:
+        2. Completa el formulario y envía tu comprobante:
         <a href="https://t.me/techcapital0" target="_blank" rel="noopener" class="btn-outline-gold" style="margin-top:8px;">
-          📲 Notificar ingreso a @techcapital0
+          📲 Notificar ingreso
         </a>
       </div>
       <form onsubmit="submitDeposit(event)">
         <div class="form-group">
-          <label>Monto transferido (ARS)</label>
-          <input type="number" id="dep-amount" class="form-control" min="5000" placeholder="Ej: 15000" required />
+          <label>Monto transferido (A partir de $10.000 ARS)</label>
+          <input type="number" id="dep-amount" class="form-control" min="10000" placeholder="Ej: 10000" required />
         </div>
         <div class="form-group">
           <label>Nombre del titular que transfiere</label>
           <input type="text" id="dep-sender" class="form-control" placeholder="Nombre completo" required />
-        </div>
-        <div class="form-group">
-          <label>N° de comprobante / referencia</label>
-          <input type="text" id="dep-ref" class="form-control" placeholder="Ej: 98451230" required />
         </div>
         <button type="submit" class="btn-gold" id="btn-submit-deposit">Registrar Transferencia</button>
       </form>
@@ -1097,7 +1095,7 @@
         • Horario de retiros: <strong>Lunes a Viernes de 09:00 a 18:00 hs</strong>.<br/>
         • Atención y soporte: <strong>Lunes a Viernes de 09:00 a 21:00 hs</strong> (<a href="https://t.me/fabian4n" target="_blank" style="color:var(--gold);">@fabian4n</a>).<br/>
         • Requisito: Tener <strong>al menos 1 plan activo</strong> vigente.<br/>
-        • Límite: <strong>1 retiro por día</strong> (sin solicitudes pendientes previas).<br/>
+        • Límite: <strong>1 retiro por día</strong>.<br/>
         • Mínimo <strong>$5.000 ARS</strong> • Comisión operativa del <strong>10%</strong>.
       </div>
       <div id="withdraw-guard-msg" class="info-box hidden" style="border-color:#ef4444; color:#fca5a5;"></div>
@@ -1127,7 +1125,7 @@
         <button class="modal-close" onclick="closeModal('modal-profile')">✕</button>
       </div>
       <div class="info-box" id="welcome-bonus-banner">
-        🎁 Completa tu CBU/CVU o Alias por primera vez y recibe un <strong>Bono de Bienvenida único de $5.000 ARS</strong>.
+        🎁 Completa tu CBU/CVU y Alias bancario por primera vez y recibe un <strong>Bono de Bienvenida único de $5.000 ARS</strong>.
       </div>
       <form onsubmit="saveProfileData(event)">
         <div class="form-group">
@@ -1139,8 +1137,12 @@
           <input type="text" id="prof-dni" class="form-control" placeholder="Ej: 20384561239" required />
         </div>
         <div class="form-group">
-          <label>CBU / CVU o Alias de cobro</label>
-          <input type="text" id="prof-cbu" class="form-control" placeholder="Ingresa tu CBU, CVU o Alias" required />
+          <label>CBU / CVU</label>
+          <input type="text" id="prof-cbu" class="form-control" placeholder="Ingresa tu CBU o CVU (22 dígitos)" required />
+        </div>
+        <div class="form-group">
+          <label>Alias bancario (obligatorio)</label>
+          <input type="text" id="prof-alias" class="form-control" placeholder="Ej: mi.alias.mp" required />
         </div>
         <button type="submit" class="btn-gold" id="btn-save-profile">Guardar Datos</button>
       </form>
@@ -1151,7 +1153,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
-      collection, query, where, getDocs, increment, runTransaction
+      collection, query, where, getDocs, increment, runTransaction, arrayUnion
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1190,10 +1192,6 @@
     let balanceHidden = false;
     let toastTimer = null;
     let isBusy = false;
-
-    // SUBCOLECCIONES DENTRO DE CADA USUARIO (users/{phone}/history y users/{phone}/investments)
-    const userHistoryCol = (phone) => collection(db, "users", phone, "history");
-    const userInvestmentsCol = (phone) => collection(db, "users", phone, "investments");
 
     const formatARS = (num) => "$ " + Number(num || 0).toLocaleString("es-AR");
 
@@ -1279,6 +1277,9 @@
             phone,
             password,
             fullName,
+            alias: "",
+            cbu: "",
+            dni: "",
             inviteCode: myCode,
             invitedByCode: inviteCodeInput,
             invitedByPhone: inviterPhone,
@@ -1289,8 +1290,10 @@
             initialPlanUsed: false,
             lastDailyBonusAt: 0,
             lastWithdrawalDate: "",
-            dni: "",
-            cbu: "",
+            deposits: [],
+            history: [],
+            investments: [],
+            withdrawals: [],
             createdAt: Date.now()
           };
           await setDoc(userRef, newUser);
@@ -1317,26 +1320,60 @@
       document.getElementById("auth-screen").classList.remove("hidden");
     };
 
-    // MIGRACIÓN AUTOMÁTICA DE DATOS ANTIGUOS HACIA ADENTRO DE users/{phone}
-    async function migrateLegacyDataToUser(phone) {
-      // 1. Migrar historial viejo de la raíz a users/{phone}/history
-      const oldHistQ = query(collection(db, "history"), where("phone", "==", phone));
-      const oldHistSnap = await getDocs(oldHistQ);
-      for (const oldDoc of oldHistSnap.docs) {
-        const data = oldDoc.data();
-        const docId = `${data.createdAt || Date.now()}_${oldDoc.id.slice(0, 6)}`;
-        await setDoc(doc(userHistoryCol(phone), docId), data);
-        await deleteDoc(doc(db, "history", oldDoc.id));
+    // MIGRACIÓN AUTOMÁTICA HACIA LOS ARRAYS INTERNOS DE users/{phone}
+    async function migrateLegacyDataToArrays(phone) {
+      const userRef = doc(db, "users", phone);
+      const snap = await getDoc(userRef);
+      const data = snap.data() || {};
+
+      let historyArr = Array.isArray(data.history) ? [...data.history] : [];
+      let investmentsArr = Array.isArray(data.investments) ? [...data.investments] : [];
+      let depositsArr = Array.isArray(data.deposits) ? [...data.deposits] : [];
+      let withdrawalsArr = Array.isArray(data.withdrawals) ? [...data.withdrawals] : [];
+      let changed = false;
+
+      // 1. Subcolección history -> array history
+      const subHistSnap = await getDocs(collection(db, "users", phone, "history"));
+      for (const d of subHistSnap.docs) {
+        historyArr.push({ id: d.id, ...d.data() });
+        await deleteDoc(doc(db, "users", phone, "history", d.id));
+        changed = true;
       }
 
-      // 2. Migrar inversiones viejas de la raíz a users/{phone}/investments
-      const oldInvQ = query(collection(db, "investments"), where("phone", "==", phone));
-      const oldInvSnap = await getDocs(oldInvQ);
-      for (const oldDoc of oldInvSnap.docs) {
-        const data = oldDoc.data();
-        const docId = `plan${data.planId}_${data.activatedAt || Date.now()}`;
-        await setDoc(doc(userInvestmentsCol(phone), docId), data);
-        await deleteDoc(doc(db, "investments", oldDoc.id));
+      // 2. Colección raíz history -> array history
+      const rootHistSnap = await getDocs(query(collection(db, "history"), where("phone", "==", phone)));
+      for (const d of rootHistSnap.docs) {
+        historyArr.push({ id: d.id, ...d.data() });
+        await deleteDoc(doc(db, "history", d.id));
+        changed = true;
+      }
+
+      // 3. Subcolección investments -> array investments
+      const subInvSnap = await getDocs(collection(db, "users", phone, "investments"));
+      for (const d of subInvSnap.docs) {
+        investmentsArr.push({ id: d.id, ...d.data() });
+        await deleteDoc(doc(db, "users", phone, "investments", d.id));
+        changed = true;
+      }
+
+      // 4. Colección raíz investments -> array investments
+      const rootInvSnap = await getDocs(query(collection(db, "investments"), where("phone", "==", phone)));
+      for (const d of rootInvSnap.docs) {
+        investmentsArr.push({ id: d.id, ...d.data() });
+        await deleteDoc(doc(db, "investments", d.id));
+        changed = true;
+      }
+
+      // Asegurar que existan los 4 arrays y campo alias aunque estén vacíos
+      const updates = {};
+      if (changed || !Array.isArray(data.history)) updates.history = historyArr;
+      if (changed || !Array.isArray(data.investments)) updates.investments = investmentsArr;
+      if (!Array.isArray(data.deposits)) updates.deposits = depositsArr;
+      if (!Array.isArray(data.withdrawals)) updates.withdrawals = withdrawalsArr;
+      if (data.alias === undefined) updates.alias = "";
+
+      if (Object.keys(updates).length > 0) {
+        await updateDoc(userRef, updates);
       }
     }
 
@@ -1356,31 +1393,53 @@
       document.getElementById("auth-screen").classList.add("hidden");
       document.getElementById("app-screen").classList.remove("hidden");
 
-      await migrateLegacyDataToUser(phone);
+      await migrateLegacyDataToArrays(phone);
       await syncDailyProfits();
       await syncReferralCommissions();
       await syncDepositsAndWithdrawalsStatus();
       await refreshAllData();
     }
 
-    // SINCRONIZAR ESTADO DE DEPÓSITOS Y RETIROS APROBADOS EN EL HISTORIAL DEL USUARIO
+    // SINCRONIZAR ESTADO DE DEPÓSITOS Y RETIROS APROBADOS EN LOS ARRAYS DEL USUARIO
     async function syncDepositsAndWithdrawalsStatus() {
-      const qDeps = query(collection(db, "deposits"), where("phone", "==", currentUser.phone), where("status", "==", "completed"));
-      const depSnap = await getDocs(qDeps);
+      const userRef = doc(db, "users", currentUser.phone);
+      const snap = await getDoc(userRef);
+      const data = snap.data() || {};
+      let historyArr = Array.isArray(data.history) ? [...data.history] : [];
+      let depositsArr = Array.isArray(data.deposits) ? [...data.deposits] : [];
+      let withdrawalsArr = Array.isArray(data.withdrawals) ? [...data.withdrawals] : [];
+      let updated = false;
+
+      const depSnap = await getDocs(query(collection(db, "deposits"), where("phone", "==", currentUser.phone)));
       for (const d of depSnap.docs) {
         const dep = d.data();
-        if (dep.historyId) {
-          await updateDoc(doc(userHistoryCol(currentUser.phone), dep.historyId), { status: "completed" }).catch(() => {});
+        if (dep.status === "completed") {
+          depositsArr = depositsArr.map(item => item.id === d.id ? { ...item, status: "completed" } : item);
+          if (dep.historyId) {
+            historyArr = historyArr.map(h => h.id === dep.historyId && h.status !== "completed" ? { ...h, status: "completed" } : h);
+          }
+          updated = true;
         }
       }
 
-      const qWith = query(collection(db, "withdrawals"), where("phone", "==", currentUser.phone));
-      const withSnap = await getDocs(qWith);
+      const withSnap = await getDocs(query(collection(db, "withdrawals"), where("phone", "==", currentUser.phone)));
       for (const w of withSnap.docs) {
         const wd = w.data();
-        if (wd.status !== "pending" && wd.historyId) {
-          await updateDoc(doc(userHistoryCol(currentUser.phone), wd.historyId), { status: "completed" }).catch(() => {});
+        if (wd.status !== "pending") {
+          withdrawalsArr = withdrawalsArr.map(item => item.id === w.id ? { ...item, status: wd.status } : item);
+          if (wd.historyId) {
+            historyArr = historyArr.map(h => h.id === wd.historyId && h.status !== "completed" ? { ...h, status: "completed" } : h);
+          }
+          updated = true;
         }
+      }
+
+      if (updated) {
+        await updateDoc(userRef, {
+          history: historyArr,
+          deposits: depositsArr,
+          withdrawals: withdrawalsArr
+        });
       }
     }
 
@@ -1428,14 +1487,20 @@
     }
 
     async function syncDailyProfits() {
-      const qInv = query(userInvestmentsCol(currentUser.phone), where("status", "==", "active"));
-      const invSnap = await getDocs(qInv);
+      const userRef = doc(db, "users", currentUser.phone);
+      const snap = await getDoc(userRef);
+      const data = snap.data() || {};
+      const investmentsArr = Array.isArray(data.investments) ? [...data.investments] : [];
       const now = Date.now();
 
       let totalCredited = 0;
+      let changed = false;
+      const newHistEntries = [];
 
-      for (const d of invSnap.docs) {
-        const inv = d.data();
+      for (let i = 0; i < investmentsArr.length; i++) {
+        const inv = investmentsArr[i];
+        if (inv.status !== "active") continue;
+
         const elapsedDays = Math.floor((now - inv.activatedAt) / MS_24H);
         const targetDays = Math.min(elapsedDays, inv.durationDays);
         const pendingDays = targetDays - (inv.daysPaid || 0);
@@ -1447,23 +1512,27 @@
           const payout = dailyEarned + capitalReturn;
 
           totalCredited += payout;
-
-          await updateDoc(doc(userInvestmentsCol(currentUser.phone), d.id), {
+          investmentsArr[i] = {
+            ...inv,
             daysPaid: targetDays,
             status: isFinished ? "completed" : "active"
+          };
+          newHistEntries.push({
+            id: `${now}_${Math.floor(100 + Math.random() * 899)}`,
+            title: isFinished ? `Finalización ${inv.planName} (+${pendingDays}d + Capital)` : `Ganancia diaria ${inv.planName} (${pendingDays} día/s)`,
+            amount: payout,
+            status: "completed",
+            createdAt: now
           });
-
-          await addHistoryRecord(
-            currentUser.phone,
-            isFinished ? `Finalización ${inv.planName} (+${pendingDays}d + Capital)` : `Ganancia diaria ${inv.planName} (${pendingDays} día/s)`,
-            payout,
-            "completed"
-          );
+          changed = true;
         }
       }
 
-      if (totalCredited > 0) {
-        await updateDoc(doc(db, "users", currentUser.phone), {
+      if (changed) {
+        const existingHist = Array.isArray(data.history) ? data.history : [];
+        await updateDoc(userRef, {
+          investments: investmentsArr,
+          history: [...existingHist, ...newHistEntries],
           balance: increment(totalCredited),
           totalYield: increment(totalCredited)
         });
@@ -1499,10 +1568,7 @@
 
       updateDailyBonusUI();
 
-      // Leer inversiones desde users/{phone}/investments
-      const invSnap = await getDocs(userInvestmentsCol(currentUser.phone));
-      userInvestments = invSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-
+      userInvestments = Array.isArray(currentUser.investments) ? currentUser.investments : [];
       const activeNonInitial = userInvestments.filter(i => i.status === "active" && !i.isInitial).length;
       document.getElementById("active-slots-badge").textContent = `Activos: ${activeNonInitial} / 2`;
 
@@ -1510,9 +1576,7 @@
       renderActiveInvestments();
       await renderPlantel();
 
-      // Leer historial desde users/{phone}/history
-      const histSnap = await getDocs(userHistoryCol(currentUser.phone));
-      userHistory = histSnap.docs.map(d => d.data()).sort((a, b) => b.createdAt - a.createdAt);
+      userHistory = (Array.isArray(currentUser.history) ? [...currentUser.history] : []).sort((a, b) => b.createdAt - a.createdAt);
       renderHistory();
     }
 
@@ -1593,21 +1657,9 @@
 
       try {
         const userRef = doc(db, "users", currentUser.phone);
-        await runTransaction(db, async (tx) => {
-          const snap = await tx.get(userRef);
-          const data = snap.data();
-          if (data.balance < plan.price) throw new Error("SALDO_INSUFICIENTE");
-          if (plan.isInitial && data.initialPlanUsed) throw new Error("YA_USADO");
-
-          tx.update(userRef, {
-            balance: data.balance - plan.price,
-            ...(plan.isInitial ? { initialPlanUsed: true } : {})
-          });
-        });
-
         const now = Date.now();
-        const invId = `plan${plan.id}_${now}`;
-        await setDoc(doc(userInvestmentsCol(currentUser.phone), invId), {
+        const invObj = {
+          id: `plan${plan.id}_${now}`,
           planId: plan.id,
           planName: plan.name,
           ticker: plan.ticker,
@@ -1619,9 +1671,29 @@
           isInitial: plan.isInitial,
           status: "active",
           activatedAt: now
+        };
+        const histObj = {
+          id: `${now}_${Math.floor(100 + Math.random() * 899)}`,
+          title: `Activación ${plan.name}`,
+          amount: -plan.price,
+          status: "completed",
+          createdAt: now
+        };
+
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(userRef);
+          const data = snap.data();
+          if (data.balance < plan.price) throw new Error("SALDO_INSUFICIENTE");
+          if (plan.isInitial && data.initialPlanUsed) throw new Error("YA_USADO");
+
+          tx.update(userRef, {
+            balance: data.balance - plan.price,
+            investments: arrayUnion(invObj),
+            history: arrayUnion(histObj),
+            ...(plan.isInitial ? { initialPlanUsed: true } : {})
+          });
         });
 
-        await addHistoryRecord(currentUser.phone, `Activación ${plan.name}`, -plan.price, "completed");
         showToast(`¡${plan.name} activado! Recibirás ${formatARS(plan.daily)} cada 24 hs.`);
         await refreshAllData();
         switchMainTab("inversiones");
@@ -1752,15 +1824,18 @@
       }).join("");
     }
 
-    // GUARDA EL MOVIMIENTO ADENTRO DE users/{phone}/history CON ID FECHADO
+    // GUARDA EL MOVIMIENTO EN EL ARRAY history DENTRO DE users/{phone}
     async function addHistoryRecord(phone, title, amount, status) {
       const now = Date.now();
       const histId = `${now}_${Math.floor(100 + Math.random() * 899)}`;
-      await setDoc(doc(userHistoryCol(phone), histId), {
-        title,
-        amount,
-        status,
-        createdAt: now
+      await updateDoc(doc(db, "users", phone), {
+        history: arrayUnion({
+          id: histId,
+          title,
+          amount,
+          status,
+          createdAt: now
+        })
       });
       return histId;
     }
@@ -1778,6 +1853,13 @@
       try {
         const userRef = doc(db, "users", currentUser.phone);
         const now = Date.now();
+        const histObj = {
+          id: `${now}_${Math.floor(100 + Math.random() * 899)}`,
+          title: "Bono diario (cada 24 hs)",
+          amount: 150,
+          status: "completed",
+          createdAt: now
+        };
 
         await runTransaction(db, async (tx) => {
           const snap = await tx.get(userRef);
@@ -1790,11 +1872,11 @@
 
           tx.update(userRef, {
             balance: Number(data.balance || 0) + 150,
-            lastDailyBonusAt: now
+            lastDailyBonusAt: now,
+            history: arrayUnion(histObj)
           });
         });
 
-        await addHistoryRecord(currentUser.phone, "Bono diario (cada 24 hs)", 150, "completed");
         showToast("¡Recibiste $150 ARS! Próximo cobro en 24 horas.");
       } catch (err) {
         if (err.message === "AUN_NO_PASARON_24H") {
@@ -1808,7 +1890,7 @@
       }
     };
 
-    // DEPÓSITOS (ID IDENTIFICADO POR CELULAR: {phone}_{timestamp})
+    // DEPÓSITOS (MÍNIMO $10.000, SIN N° DE COMPROBANTE, GUARDADO EN ARRAY deposits Y EN RAÍZ)
     window.openDepositModal = () => document.getElementById("modal-deposit").classList.remove("hidden");
     window.copyCVU = () => {
       navigator.clipboard.writeText("0000085700279591636723");
@@ -1818,33 +1900,48 @@
     window.submitDeposit = async (e) => {
       e.preventDefault();
       if (isBusy) return;
+
+      const amount = Number(document.getElementById("dep-amount").value);
+      const sender = document.getElementById("dep-sender").value.trim();
+
+      if (amount < 10000) return showToast("El ingreso mínimo es a partir de $10.000 ARS.", true);
+
       isBusy = true;
       const btn = document.getElementById("btn-submit-deposit");
       btn.disabled = true;
 
       try {
-        const amount = Number(document.getElementById("dep-amount").value);
-        const sender = document.getElementById("dep-sender").value.trim();
-        const ref = document.getElementById("dep-ref").value.trim();
         const now = Date.now();
-
-        const histId = await addHistoryRecord(currentUser.phone, `Ingreso informado (Ref: ${ref})`, amount, "pending");
-
         const depDocId = `${currentUser.phone}_${now}`;
-        await setDoc(doc(db, "deposits", depDocId), {
+        const histId = `${now}_${Math.floor(100 + Math.random() * 899)}`;
+
+        const depObj = {
+          id: depDocId,
           phone: currentUser.phone,
           amount,
           sender,
-          reference: ref,
           historyId: histId,
           status: "pending",
           commissionPaidToInviter: false,
           createdAt: now
+        };
+        const histObj = {
+          id: histId,
+          title: `Ingreso informado (${sender})`,
+          amount,
+          status: "pending",
+          createdAt: now
+        };
+
+        await updateDoc(doc(db, "users", currentUser.phone), {
+          deposits: arrayUnion(depObj),
+          history: arrayUnion(histObj)
         });
+        await setDoc(doc(db, "deposits", depDocId), depObj);
 
         closeModal("modal-deposit");
         e.target.reset();
-        showToast("Transferencia registrada. Notifica tu comprobante a @techcapital0.");
+        showToast("Transferencia registrada. Toca 'Notificar ingreso' para acreditarla.");
         await refreshAllData();
       } finally {
         isBusy = false;
@@ -1873,8 +1970,8 @@
       const alreadyToday = currentUser.lastWithdrawalDate === todayKey || withdrawals.some(w => w.dateKey === todayKey);
 
       let blockReason = "";
-      if (!currentUser.cbu) {
-        blockReason = "Primero debes completar tu CBU/CVU en la sección 'Tus datos'.";
+      if (!currentUser.cbu || !currentUser.alias) {
+        blockReason = "Primero debes completar tu CBU/CVU y Alias en la sección 'Tus datos'.";
       } else if (!hasActivePlan) {
         blockReason = "Debes tener al menos 1 plan activo vigente para poder solicitar un retiro.";
       } else if (day === 0 || day === 6 || hour < 9 || hour >= 18) {
@@ -1928,6 +2025,30 @@
         const netAmount = amount - fee;
         const userRef = doc(db, "users", currentUser.phone);
         const now = Date.now();
+        const withDocId = `${currentUser.phone}_${now}`;
+        const histId = `${now}_${Math.floor(100 + Math.random() * 899)}`;
+
+        const withObj = {
+          id: withDocId,
+          phone: currentUser.phone,
+          fullName: currentUser.fullName,
+          cbu: currentUser.cbu,
+          alias: currentUser.alias || "",
+          amountRequested: amount,
+          fee,
+          netAmount,
+          historyId: histId,
+          status: "pending",
+          dateKey: todayKey,
+          createdAt: now
+        };
+        const histObj = {
+          id: histId,
+          title: `Retiro solicitado (Neto: ${formatARS(netAmount)})`,
+          amount: -amount,
+          status: "pending",
+          createdAt: now
+        };
 
         await runTransaction(db, async (tx) => {
           const snap = await tx.get(userRef);
@@ -1937,25 +2058,13 @@
 
           tx.update(userRef, {
             balance: data.balance - amount,
-            lastWithdrawalDate: todayKey
+            lastWithdrawalDate: todayKey,
+            withdrawals: arrayUnion(withObj),
+            history: arrayUnion(histObj)
           });
         });
 
-        const histId = await addHistoryRecord(currentUser.phone, `Retiro solicitado (Neto: ${formatARS(netAmount)})`, -amount, "pending");
-
-        const withDocId = `${currentUser.phone}_${now}`;
-        await setDoc(doc(db, "withdrawals", withDocId), {
-          phone: currentUser.phone,
-          fullName: currentUser.fullName,
-          cbu: currentUser.cbu,
-          amountRequested: amount,
-          fee,
-          netAmount,
-          historyId: histId,
-          status: "pending",
-          dateKey: todayKey,
-          createdAt: now
-        });
+        await setDoc(doc(db, "withdrawals", withDocId), withObj);
 
         closeModal("modal-withdraw");
         e.target.reset();
@@ -1969,11 +2078,12 @@
       }
     };
 
-    // TUS DATOS
+    // TUS DATOS (CBU/CVU Y ALIAS OBLIGATORIOS)
     window.openProfileModal = () => {
       document.getElementById("prof-fullname").value = currentUser.fullName;
       document.getElementById("prof-dni").value = currentUser.dni || "";
       document.getElementById("prof-cbu").value = currentUser.cbu || "";
+      document.getElementById("prof-alias").value = currentUser.alias || "";
 
       if (currentUser.welcomeBonusClaimed) {
         document.getElementById("welcome-bonus-banner").innerHTML = "✅ Datos verificados. Tu bono único de bienvenida de $5.000 ARS ya fue acreditado.";
@@ -1984,14 +2094,22 @@
     window.saveProfileData = async (e) => {
       e.preventDefault();
       if (isBusy) return;
+
+      const dni = document.getElementById("prof-dni").value.trim();
+      const cbu = document.getElementById("prof-cbu").value.trim();
+      const alias = document.getElementById("prof-alias").value.trim();
+
+      if (!cbu || !alias) {
+        return showToast("Debes completar tanto el CBU/CVU como tu Alias bancario.", true);
+      }
+
       isBusy = true;
       const btn = document.getElementById("btn-save-profile");
       btn.disabled = true;
 
       try {
-        const dni = document.getElementById("prof-dni").value.trim();
-        const cbu = document.getElementById("prof-cbu").value.trim();
         const userRef = doc(db, "users", currentUser.phone);
+        const now = Date.now();
         let gaveBonus = false;
 
         await runTransaction(db, async (tx) => {
@@ -1999,15 +2117,23 @@
           const data = snap.data();
           gaveBonus = !data.welcomeBonusClaimed;
 
-          tx.update(userRef, {
-            dni,
-            cbu,
-            ...(gaveBonus ? { welcomeBonusClaimed: true, balance: Number(data.balance || 0) + 5000 } : {})
-          });
+          const updates = { dni, cbu, alias };
+          if (gaveBonus) {
+            updates.welcomeBonusClaimed = true;
+            updates.balance = Number(data.balance || 0) + 5000;
+            updates.history = arrayUnion({
+              id: `${now}_${Math.floor(100 + Math.random() * 899)}`,
+              title: "Bono de bienvenida único",
+              amount: 5000,
+              status: "completed",
+              createdAt: now
+            });
+          }
+
+          tx.update(userRef, updates);
         });
 
         if (gaveBonus) {
-          await addHistoryRecord(currentUser.phone, "Bono de bienvenida único", 5000, "completed");
           showToast("¡Datos guardados! Se acreditaron $5.000 ARS de Bono de Bienvenida.");
         } else {
           showToast("Datos de cobro actualizados correctamente.");
@@ -2035,6 +2161,13 @@
     };
 
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
+
+    // SERVICE WORKER (PWA)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
 
     const savedPhone = localStorage.getItem("tc_phone");
     if (savedPhone) {
