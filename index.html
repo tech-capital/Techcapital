@@ -1364,7 +1364,6 @@
         changed = true;
       }
 
-      // Asegurar que existan los 4 arrays y campo alias aunque estén vacíos
       const updates = {};
       if (changed || !Array.isArray(data.history)) updates.history = historyArr;
       if (changed || !Array.isArray(data.investments)) updates.investments = investmentsArr;
@@ -1628,6 +1627,7 @@
       }).join("");
     }
 
+    // CANDADO: NO PERMITIR ACTIVAR PLANES SIN UN INGRESO APROBADO >= $10.000
     window.promptActivatePlan = (planId) => {
       const plan = PLANS.find(p => p.id === planId);
       if (!plan) return;
@@ -1635,6 +1635,12 @@
       const activeNonInitial = userInvestments.filter(i => i.status === "active" && !i.isInitial).length;
       if (plan.isInitial && currentUser.initialPlanUsed) return showToast("El Plan Apple inicial solo se puede adquirir una vez.", true);
       if (!plan.isInitial && activeNonInitial >= 2) return showToast("Ya tienes 2 planes activos en simultáneo.", true);
+
+      const hasRealDeposit = (currentUser.deposits || []).some(d => d.status === "completed" && Number(d.amount) >= 10000);
+      if (!hasRealDeposit) {
+        return showToast("Para activar un plan debes realizar un ingreso mínimo de $10.000 ARS (no se permite activar solo con bonos).", true);
+      }
+
       if (currentUser.balance < plan.price) return showToast("Saldo insuficiente. Ingresa saldo para activar este plan.", true);
 
       document.getElementById("confirm-plan-details").innerHTML = `
@@ -1683,6 +1689,9 @@
         await runTransaction(db, async (tx) => {
           const snap = await tx.get(userRef);
           const data = snap.data();
+
+          const hasRealDeposit = (data.deposits || []).some(d => d.status === "completed" && Number(d.amount) >= 10000);
+          if (!hasRealDeposit) throw new Error("SIN_INGRESO");
           if (data.balance < plan.price) throw new Error("SALDO_INSUFICIENTE");
           if (plan.isInitial && data.initialPlanUsed) throw new Error("YA_USADO");
 
@@ -1698,7 +1707,11 @@
         await refreshAllData();
         switchMainTab("inversiones");
       } catch (err) {
-        showToast("No se pudo activar el plan. Verifica tu saldo.", true);
+        if (err.message === "SIN_INGRESO") {
+          showToast("Necesitas un ingreso aprobado mínimo de $10.000 ARS para activar planes.", true);
+        } else {
+          showToast("No se pudo activar el plan. Verifica tu saldo.", true);
+        }
       } finally {
         isBusy = false;
       }
