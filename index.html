@@ -1340,27 +1340,11 @@
         changed = true;
       }
 
-      // 2. Colección raíz history -> array history
-      const rootHistSnap = await getDocs(query(collection(db, "history"), where("phone", "==", phone)));
-      for (const d of rootHistSnap.docs) {
-        historyArr.push({ id: d.id, ...d.data() });
-        await deleteDoc(doc(db, "history", d.id));
-        changed = true;
-      }
-
-      // 3. Subcolección investments -> array investments
+      // 2. Subcolección investments -> array investments
       const subInvSnap = await getDocs(collection(db, "users", phone, "investments"));
       for (const d of subInvSnap.docs) {
         investmentsArr.push({ id: d.id, ...d.data() });
         await deleteDoc(doc(db, "users", phone, "investments", d.id));
-        changed = true;
-      }
-
-      // 4. Colección raíz investments -> array investments
-      const rootInvSnap = await getDocs(query(collection(db, "investments"), where("phone", "==", phone)));
-      for (const d of rootInvSnap.docs) {
-        investmentsArr.push({ id: d.id, ...d.data() });
-        await deleteDoc(doc(db, "investments", d.id));
         changed = true;
       }
 
@@ -1399,49 +1383,40 @@
       await refreshAllData();
     }
 
-    // SINCRONIZAR ESTADO DE DEPÓSITOS Y RETIROS APROBADOS EN LOS ARRAYS DEL USUARIO
+    // SINCRONIZAR ESTADO DE DEPÓSITOS Y RETIROS SOLO DESDE LOS ARRAYS INTERNOS DE users/{phone}
     async function syncDepositsAndWithdrawalsStatus() {
       const userRef = doc(db, "users", currentUser.phone);
       const snap = await getDoc(userRef);
       const data = snap.data() || {};
       let historyArr = Array.isArray(data.history) ? [...data.history] : [];
-      let depositsArr = Array.isArray(data.deposits) ? [...data.deposits] : [];
-      let withdrawalsArr = Array.isArray(data.withdrawals) ? [...data.withdrawals] : [];
+      const depositsArr = Array.isArray(data.deposits) ? data.deposits : [];
+      const withdrawalsArr = Array.isArray(data.withdrawals) ? data.withdrawals : [];
       let updated = false;
 
-      const depSnap = await getDocs(query(collection(db, "deposits"), where("phone", "==", currentUser.phone)));
-      for (const d of depSnap.docs) {
-        const dep = d.data();
-        if (dep.status === "completed") {
-          depositsArr = depositsArr.map(item => item.id === d.id ? { ...item, status: "completed" } : item);
-          if (dep.historyId) {
-            historyArr = historyArr.map(h => h.id === dep.historyId && h.status !== "completed" ? { ...h, status: "completed" } : h);
-          }
+      for (const dep of depositsArr) {
+        if (dep.status === "completed" && dep.historyId) {
+          historyArr = historyArr.map(h =>
+            h.id === dep.historyId && h.status !== "completed" ? { ...h, status: "completed" } : h
+          );
           updated = true;
         }
       }
 
-      const withSnap = await getDocs(query(collection(db, "withdrawals"), where("phone", "==", currentUser.phone)));
-      for (const w of withSnap.docs) {
-        const wd = w.data();
-        if (wd.status !== "pending") {
-          withdrawalsArr = withdrawalsArr.map(item => item.id === w.id ? { ...item, status: wd.status } : item);
-          if (wd.historyId) {
-            historyArr = historyArr.map(h => h.id === wd.historyId && h.status !== "completed" ? { ...h, status: "completed" } : h);
-          }
+      for (const wd of withdrawalsArr) {
+        if (wd.status !== "pending" && wd.historyId) {
+          historyArr = historyArr.map(h =>
+            h.id === wd.historyId && h.status !== "completed" ? { ...h, status: "completed" } : h
+          );
           updated = true;
         }
       }
 
       if (updated) {
-        await updateDoc(userRef, {
-          history: historyArr,
-          deposits: depositsArr,
-          withdrawals: withdrawalsArr
-        });
+        await updateDoc(userRef, { history: historyArr });
       }
     }
 
+    // COMISIÓN 10% LEYENDO DIRECTAMENTE EL ARRAY deposits DE CADA INVITADO EN users
     async function syncReferralCommissions() {
       const qRefs = query(collection(db, "users"), where("invitedByPhone", "==", currentUser.phone));
       const refSnap = await getDocs(qRefs);
@@ -1450,22 +1425,17 @@
       let newCommissions = 0;
 
       for (const refUser of myReferrals) {
-        const qDeps = query(
-          collection(db, "deposits"),
-          where("phone", "==", refUser.phone),
-          where("status", "==", "completed")
-        );
-        const depSnap = await getDocs(qDeps);
+        const depArr = Array.isArray(refUser.deposits) ? [...refUser.deposits] : [];
+        let refChanged = false;
 
-        for (const depDoc of depSnap.docs) {
-          const depData = depDoc.data();
-          if (!depData.commissionPaidToInviter) {
-            const comm = Math.round(Number(depData.amount || 0) * 0.10);
+        for (let i = 0; i < depArr.length; i++) {
+          const dep = depArr[i];
+          if (dep.status === "completed" && !dep.commissionPaidToInviter) {
+            const comm = Math.round(Number(dep.amount || 0) * 0.10);
             if (comm > 0) {
               newCommissions += comm;
-              await updateDoc(doc(db, "deposits", depDoc.id), {
-                commissionPaidToInviter: true
-              });
+              depArr[i] = { ...dep, commissionPaidToInviter: true };
+              refChanged = true;
               await addHistoryRecord(
                 currentUser.phone,
                 `Comisión 10% Mi Plantel (${refUser.fullName})`,
@@ -1474,6 +1444,10 @@
               );
             }
           }
+        }
+
+        if (refChanged) {
+          await updateDoc(doc(db, "users", refUser.phone), { deposits: depArr });
         }
       }
 
@@ -1573,7 +1547,7 @@
 
       renderPlans(activeNonInitial);
       renderActiveInvestments();
-      await renderPlantel();
+      renderPlantel();
 
       userHistory = (Array.isArray(currentUser.history) ? [...currentUser.history] : []).sort((a, b) => b.createdAt - a.createdAt);
       renderHistory();
@@ -1755,7 +1729,8 @@
       }).join("");
     }
 
-    async function renderPlantel() {
+    // RENDERIZAR MI PLANTEL LEYENDO DIRECTAMENTE EL ARRAY deposits DE CADA INVITADO EN users
+    function renderPlantel() {
       document.getElementById("my-invite-code").textContent = currentUser.inviteCode || "TC-00000";
       document.getElementById("plantel-total").textContent = myReferrals.length;
       document.getElementById("plantel-earned").textContent = formatARS(currentUser.referralCommissionEarned || 0);
@@ -1768,16 +1743,14 @@
       }
 
       let activeDepositors = 0;
-      const itemsHtml = [];
-
-      for (const ref of myReferrals) {
-        const qDeps = query(collection(db, "deposits"), where("phone", "==", ref.phone), where("status", "==", "completed"));
-        const depSnap = await getDocs(qDeps);
-        const totalDeposited = depSnap.docs.reduce((acc, d) => acc + Number(d.data().amount || 0), 0);
+      const itemsHtml = myReferrals.map(ref => {
+        const totalDeposited = (ref.deposits || [])
+          .filter(d => d.status === "completed")
+          .reduce((acc, d) => acc + Number(d.amount || 0), 0);
         if (totalDeposited > 0) activeDepositors++;
 
         const maskedPhone = ref.phone.slice(0, 3) + "••••" + ref.phone.slice(-3);
-        itemsHtml.push(`
+        return `
           <div class="history-item">
             <div>
               <div class="history-title">${ref.fullName}</div>
@@ -1789,8 +1762,8 @@
                 : `<span class="status-pill status-pending">Sin depósito aún</span>`}
             </div>
           </div>
-        `);
-      }
+        `;
+      });
 
       document.getElementById("plantel-active").textContent = activeDepositors;
       listContainer.innerHTML = itemsHtml.join("");
@@ -1903,7 +1876,7 @@
       }
     };
 
-    // DEPÓSITOS (MÍNIMO $10.000, SIN N° DE COMPROBANTE, GUARDADO EN ARRAY deposits Y EN RAÍZ)
+    // DEPÓSITOS (SOLO DENTRO DEL ARRAY deposits DE users/{phone})
     window.openDepositModal = () => document.getElementById("modal-deposit").classList.remove("hidden");
     window.copyCVU = () => {
       navigator.clipboard.writeText("0000085700279591636723");
@@ -1950,7 +1923,6 @@
           deposits: arrayUnion(depObj),
           history: arrayUnion(histObj)
         });
-        await setDoc(doc(db, "deposits", depDocId), depObj);
 
         closeModal("modal-deposit");
         e.target.reset();
@@ -1962,8 +1934,8 @@
       }
     };
 
-    // RETIROS
-    window.openWithdrawModal = async () => {
+    // RETIROS (SOLO DENTRO DEL ARRAY withdrawals DE users/{phone})
+    window.openWithdrawModal = () => {
       const modal = document.getElementById("modal-withdraw");
       const guard = document.getElementById("withdraw-guard-msg");
       const form = document.getElementById("withdraw-form");
@@ -1975,9 +1947,7 @@
       const todayKey = getTodayKey();
 
       const hasActivePlan = userInvestments.some(i => i.status === "active");
-      const qWith = query(collection(db, "withdrawals"), where("phone", "==", currentUser.phone));
-      const withSnap = await getDocs(qWith);
-      const withdrawals = withSnap.docs.map(d => d.data());
+      const withdrawals = Array.isArray(currentUser.withdrawals) ? currentUser.withdrawals : [];
 
       const hasPending = withdrawals.some(w => w.status === "pending");
       const alreadyToday = currentUser.lastWithdrawalDate === todayKey || withdrawals.some(w => w.dateKey === todayKey);
@@ -2076,8 +2046,6 @@
             history: arrayUnion(histObj)
           });
         });
-
-        await setDoc(doc(db, "withdrawals", withDocId), withObj);
 
         closeModal("modal-withdraw");
         e.target.reset();
