@@ -1,0 +1,24 @@
+{
+  "name": "TechCapital",
+  "short_name": "TechCapital",
+  "description": "Plataforma de inversiones tecnológicas",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#190407",
+  "theme_color": "#190407",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
