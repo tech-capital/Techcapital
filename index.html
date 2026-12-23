@@ -950,7 +950,7 @@
       <!-- CATÁLOGO DE 10 PLANES -->
       <div class="section-title">
         <span>Planes Tecnológicos</span>
-        <span class="section-badge" id="active-slots-badge">Activos: 0 / 2</span>
+        <span class="section-badge" id="active-slots-badge">Activos: 0 / 5</span>
       </div>
       <div id="plans-container"></div>
     </main>
@@ -1050,10 +1050,7 @@
           <span class="cvu-text" id="official-cvu">0000085700279591636723</span>
           <button class="btn-copy" onclick="copyCVU()">Copiar CVU</button>
         </div>
-        2. Completa el formulario y envía tu comprobante:
-        <a href="https://t.me/techcapital0" target="_blank" rel="noopener" class="btn-outline-gold" style="margin-top:8px;">
-          📲 Notificar ingreso
-        </a>
+        2. Completa el formulario y toca <strong>"Registrar ingreso"</strong> para guardarlo y enviar tu comprobante por Telegram.
       </div>
       <form onsubmit="submitDeposit(event)">
         <div class="form-group">
@@ -1064,7 +1061,7 @@
           <label>Nombre del titular que transfiere</label>
           <input type="text" id="dep-sender" class="form-control" placeholder="Nombre completo" required />
         </div>
-        <button type="submit" class="btn-gold" id="btn-submit-deposit">Registrar Transferencia</button>
+        <button type="submit" class="btn-gold" id="btn-submit-deposit">Registrar ingreso</button>
       </form>
     </div>
   </div>
@@ -1543,7 +1540,7 @@
 
       userInvestments = Array.isArray(currentUser.investments) ? currentUser.investments : [];
       const activeNonInitial = userInvestments.filter(i => i.status === "active" && !i.isInitial).length;
-      document.getElementById("active-slots-badge").textContent = `Activos: ${activeNonInitial} / 2`;
+      document.getElementById("active-slots-badge").textContent = `Activos: ${activeNonInitial} / 5`;
 
       renderPlans(activeNonInitial);
       renderActiveInvestments();
@@ -1563,9 +1560,9 @@
         if (plan.isInitial && currentUser.initialPlanUsed) {
           disabled = true;
           btnText = "Plan Inicial Ya Utilizado";
-        } else if (!plan.isInitial && activeNonInitial >= 2) {
+        } else if (!plan.isInitial && activeNonInitial >= 5) {
           disabled = true;
-          btnText = "Límite de 2 activos alcanzado";
+          btnText = "Límite de 5 activos alcanzado";
         }
 
         return `
@@ -1608,7 +1605,7 @@
 
       const activeNonInitial = userInvestments.filter(i => i.status === "active" && !i.isInitial).length;
       if (plan.isInitial && currentUser.initialPlanUsed) return showToast("El Plan Apple inicial solo se puede adquirir una vez.", true);
-      if (!plan.isInitial && activeNonInitial >= 2) return showToast("Ya tienes 2 planes activos en simultáneo.", true);
+      if (!plan.isInitial && activeNonInitial >= 5) return showToast("Ya tienes 5 planes activos en simultáneo.", true);
 
       const hasRealDeposit = (currentUser.deposits || []).some(d => d.status === "completed" && Number(d.amount) >= 10000);
       if (!hasRealDeposit) {
@@ -1924,9 +1921,11 @@
           history: arrayUnion(histObj)
         });
 
+        window.open("https://t.me/techcapital0", "_blank", "noopener");
+
         closeModal("modal-deposit");
         e.target.reset();
-        showToast("Transferencia registrada. Toca 'Notificar ingreso' para acreditarla.");
+        showToast("Ingreso registrado en pendiente. Envía tu comprobante por Telegram.");
         await refreshAllData();
       } finally {
         isBusy = false;
