@@ -381,6 +381,62 @@
       text-align: center;
     }
 
+    /* REDEEM CODE BANNER */
+    .redeem-banner {
+      background: linear-gradient(135deg, rgba(59, 13, 20, 0.95), rgba(34, 6, 10, 0.95));
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+    }
+
+    .redeem-banner-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .redeem-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .redeem-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      background: var(--bg-dark);
+      color: #fff;
+      font-size: 13.5px;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .redeem-input:focus {
+      border-color: var(--gold);
+    }
+
+    .btn-redeem {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #190407;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-redeem:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     /* COMMUNITY & SUPPORT BAR */
     .community-grid {
       display: grid;
@@ -475,6 +531,46 @@
       border: 1px solid var(--card-border);
     }
 
+    .plan-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-dark);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      margin-bottom: 14px;
+    }
+
+    .plan-tab-btn {
+      padding: 9px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--silver);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .plan-tab-btn.active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #190407;
+      font-weight: 800;
+    }
+
+    .vip-notice {
+      background: rgba(245, 185, 66, 0.1);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
     .plan-card {
       background: var(--card-burgundy);
       border: 1px solid var(--card-border);
@@ -486,6 +582,12 @@
     .plan-card.initial-plan {
       border: 1.5px solid var(--gold);
       background: linear-gradient(145deg, #4b1019 0%, #310910 100%);
+    }
+
+    .plan-card.vip-plan {
+      border: 1.5px solid #ffe08a;
+      background: linear-gradient(145deg, #52131d 0%, #2b070c 100%);
+      box-shadow: 0 6px 20px rgba(245, 185, 66, 0.12);
     }
 
     .plan-top {
@@ -926,16 +1028,13 @@
         </div>
       </div>
 
-      <!-- ACCESOS TELEGRAM: SOPORTE Y GRUPO -->
-      <div class="community-grid">
-        <a href="https://t.me/fabian4n" target="_blank" rel="noopener" class="comm-card">
-          <span class="comm-title">🎧 Soporte Oficial</span>
-          <span class="comm-sub">Lun a Vie • 09:00 a 21:00 hs</span>
-        </a>
-        <a href="https://t.me/+pzpJ7NVFvSxjMDFh" target="_blank" rel="noopener" class="comm-card">
-          <span class="comm-title">💬 Grupo Oficial</span>
-          <span class="comm-sub">Comunidad TechCapital</span>
-        </a>
+      <!-- CANJEAR CÓDIGO (DISPONIBLE 24/7) -->
+      <div class="redeem-banner">
+        <div class="redeem-banner-title">🎁 Canjear Código</div>
+        <form class="redeem-row" onsubmit="redeemPromoCode(event)">
+          <input type="text" id="promo-code-input" class="redeem-input" placeholder="Ingresa tu código aquí" required />
+          <button type="submit" class="btn-redeem" id="btn-redeem-code">Canjear Código</button>
+        </form>
       </div>
 
       <!-- BONO DIARIO (CADA 24 HS EXACTAS + ANTI DOBLE CLIC) -->
@@ -947,11 +1046,22 @@
         <button class="btn-daily" id="btn-daily-bonus" onclick="claimDailyBonus()">Reclamar $150</button>
       </div>
 
-      <!-- CATÁLOGO DE 10 PLANES -->
+      <!-- CATÁLOGO DE PLANES: BÁSICOS Y VIP -->
       <div class="section-title">
         <span>Planes Tecnológicos</span>
         <span class="section-badge" id="active-slots-badge">Activos: 0 / 5</span>
       </div>
+
+      <div class="plan-tabs">
+        <button class="plan-tab-btn active" id="tab-plans-basic" onclick="switchPlansTab('basic')">Básicos</button>
+        <button class="plan-tab-btn" id="tab-plans-vip" onclick="switchPlansTab('vip')">⭐ VIP</button>
+      </div>
+
+      <div id="vip-notice-box" class="vip-notice hidden">
+        💎 <strong>Planes VIP</strong>: Disponibles únicamente los días <strong>Lunes, Miércoles y Viernes</strong>.<br/>
+        Puedes activar hasta <strong>2 veces cada plan</strong> (máximo 6 VIP en total).
+      </div>
+
       <div id="plans-container"></div>
     </main>
 
@@ -964,11 +1074,23 @@
       <div id="active-investments-container"></div>
     </main>
 
-    <!-- SECCIÓN 3: MI PLANTEL (INVITADOS) -->
+    <!-- SECCIÓN 3: MI PLANTEL (INVITADOS + SOPORTE Y GRUPO) -->
     <main id="sec-plantel" class="section-content hidden">
       <div class="section-title">
         <span>Mi Plantel</span>
         <span class="section-badge">Comisión 10%</span>
+      </div>
+
+      <!-- ACCESOS TELEGRAM: SOPORTE Y GRUPO (MOVIDOS DESDE INICIO) -->
+      <div class="community-grid">
+        <a href="https://t.me/fabian4n" target="_blank" rel="noopener" class="comm-card">
+          <span class="comm-title">🎧 Soporte Oficial</span>
+          <span class="comm-sub">Lun a Vie • 09:00 a 21:00 hs</span>
+        </a>
+        <a href="https://t.me/+pzpJ7NVFvSxjMDFh" target="_blank" rel="noopener" class="comm-card">
+          <span class="comm-title">💬 Grupo Oficial</span>
+          <span class="comm-sub">Comunidad TechCapital</span>
+        </a>
       </div>
 
       <div class="plantel-hero">
@@ -1166,22 +1288,32 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const PLANS = [
-      { id: 1, name: "Plan Apple", ticker: "AAPL", desc: "Plan Inicial • iPhone, Mac y Ecosistema", price: 15000, days: 5, daily: 2000, isInitial: true, img: "plan1.png" },
-      { id: 2, name: "Plan Logitech", ticker: "LOGI", desc: "Periféricos y Hardware Gaming", price: 25000, days: 30, daily: 1250, isInitial: false, img: "plan2.png" },
-      { id: 3, name: "Plan Lenovo", ticker: "LNVGY", desc: "Notebooks ThinkPad y PCs", price: 45000, days: 30, daily: 2250, isInitial: false, img: "plan3.png" },
-      { id: 4, name: "Plan AMD", ticker: "AMD", desc: "Procesadores Ryzen y Gráficos", price: 60000, days: 30, daily: 3000, isInitial: false, img: "plan4.png" },
-      { id: 5, name: "Plan Nintendo", ticker: "NTDOY", desc: "Consolas Switch y Franquicias", price: 100000, days: 30, daily: 5000, isInitial: false, img: "plan5.png" },
-      { id: 6, name: "Plan Sony", ticker: "SONY", desc: "PlayStation y Tecnología Audio/Video", price: 150000, days: 30, daily: 7500, isInitial: false, img: "plan6.png" },
-      { id: 7, name: "Plan Intel", ticker: "INTC", desc: "Microprocesadores y Centros de Datos", price: 200000, days: 30, daily: 10000, isInitial: false, img: "plan7.png" },
-      { id: 8, name: "Plan Samsung", ticker: "SSNLF", desc: "Smartphones Galaxy y Pantallas OLED", price: 300000, days: 30, daily: 15000, isInitial: false, img: "plan8.png" },
-      { id: 9, name: "Plan NVIDIA", ticker: "NVDA", desc: "Tarjetas Gráficas e Inteligencia Artificial", price: 400000, days: 30, daily: 20000, isInitial: false, img: "plan9.png" },
-      { id: 10, name: "Plan Microsoft", ticker: "MSFT", desc: "Xbox, Windows y Nube Azure", price: 500000, days: 30, daily: 25000, isInitial: false, img: "plan10.png" }
+    // PLANES BÁSICOS (Apple intacto con devolución de capital; los de 30 días con ganancia integrada y redondeo exacto al final)
+    const BASIC_PLANS = [
+      { id: 1, name: "Plan Apple", ticker: "AAPL", desc: "Plan Inicial • iPhone, Mac y Ecosistema", price: 15000, days: 5, daily: 2000, totalPayout: 25000, isInitial: true, isVip: false, integratedReturn: false, img: "plan1.png" },
+      { id: 2, name: "Plan Logitech", ticker: "LOGI", desc: "Periféricos y Hardware Gaming", price: 25000, days: 30, daily: 2083, totalPayout: 62500, isInitial: false, isVip: false, integratedReturn: true, img: "plan2.png" },
+      { id: 3, name: "Plan Lenovo", ticker: "LNVGY", desc: "Notebooks ThinkPad y PCs", price: 45000, days: 30, daily: 3750, totalPayout: 112500, isInitial: false, isVip: false, integratedReturn: true, img: "plan3.png" },
+      { id: 4, name: "Plan AMD", ticker: "AMD", desc: "Procesadores Ryzen y Gráficos", price: 60000, days: 30, daily: 5000, totalPayout: 150000, isInitial: false, isVip: false, integratedReturn: true, img: "plan4.png" },
+      { id: 5, name: "Plan Nintendo", ticker: "NTDOY", desc: "Consolas Switch y Franquicias", price: 100000, days: 30, daily: 8333, totalPayout: 250000, isInitial: false, isVip: false, integratedReturn: true, img: "plan5.png" },
+      { id: 6, name: "Plan Sony", ticker: "SONY", desc: "PlayStation y Tecnología Audio/Video", price: 150000, days: 30, daily: 12500, totalPayout: 375000, isInitial: false, isVip: false, integratedReturn: true, img: "plan6.png" },
+      { id: 7, name: "Plan Intel", ticker: "INTC", desc: "Microprocesadores y Centros de Datos", price: 200000, days: 30, daily: 16667, totalPayout: 500000, isInitial: false, isVip: false, integratedReturn: true, img: "plan7.png" },
+      { id: 8, name: "Plan Samsung", ticker: "SSNLF", desc: "Smartphones Galaxy y Pantallas OLED", price: 300000, days: 30, daily: 25000, totalPayout: 750000, isInitial: false, isVip: false, integratedReturn: true, img: "plan8.png" },
+      { id: 9, name: "Plan NVIDIA", ticker: "NVDA", desc: "Tarjetas Gráficas e Inteligencia Artificial", price: 400000, days: 30, daily: 33333, totalPayout: 1000000, isInitial: false, isVip: false, integratedReturn: true, img: "plan9.png" },
+      { id: 10, name: "Plan Microsoft", ticker: "MSFT", desc: "Xbox, Windows y Nube Azure", price: 500000, days: 30, daily: 41667, totalPayout: 1250000, isInitial: false, isVip: false, integratedReturn: true, img: "plan10.png" }
     ];
 
+    // PLANES VIP (60 días, ganancia integrada sin devolución, máx. 2 compras c/u, solo Lunes/Miércoles/Viernes)
+    const VIP_PLANS = [
+      { id: 101, name: "Plan Nokia VIP", ticker: "NOK", desc: "VIP • Telecomunicaciones y Redes 5G", price: 50000, days: 60, daily: 2500, totalPayout: 150000, isInitial: false, isVip: true, integratedReturn: true, maxPurchases: 2, img: "vip_nokia.png" },
+      { id: 102, name: "Plan Motorola VIP", ticker: "MOT", desc: "VIP • Smartphones y Conectividad", price: 80000, days: 60, daily: 5500, totalPayout: 330000, isInitial: false, isVip: true, integratedReturn: true, maxPurchases: 2, img: "vip_motorola.png" },
+      { id: 103, name: "Plan Panasonic VIP", ticker: "PCRFY", desc: "VIP • Electrónica y Energía Industrial", price: 110000, days: 60, daily: 6666, totalPayout: 400000, isInitial: false, isVip: true, integratedReturn: true, maxPurchases: 2, img: "vip_panasonic.png" }
+    ];
+
+    const ALL_PLANS = [...BASIC_PLANS, ...VIP_PLANS];
     const MS_24H = 24 * 60 * 60 * 1000;
 
     let authMode = "login";
+    let currentPlansTab = "basic";
     let currentUser = null;
     let userInvestments = [];
     let userHistory = [];
@@ -1195,6 +1327,11 @@
     function getArgentinaNow() {
       const str = new Date().toLocaleString("en-US", { timeZone: "America/Argentina/Buenos_Aires" });
       return new Date(str);
+    }
+
+    function isVipDayOpen() {
+      const day = getArgentinaNow().getDay(); // 1 = Lunes, 3 = Miércoles, 5 = Viernes
+      return day === 1 || day === 3 || day === 5;
     }
 
     const getTodayKey = () => {
@@ -1227,6 +1364,18 @@
       document.getElementById("group-fullname").classList.toggle("hidden", mode === "login");
       document.getElementById("group-invite").classList.toggle("hidden", mode === "login");
       document.getElementById("auth-submit-btn").textContent = mode === "login" ? "Ingresar a TechCapital" : "Crear Cuenta en TechCapital";
+    };
+
+    window.switchPlansTab = (tab) => {
+      currentPlansTab = tab;
+      document.getElementById("tab-plans-basic").classList.toggle("active", tab === "basic");
+      document.getElementById("tab-plans-vip").classList.toggle("active", tab === "vip");
+      document.getElementById("vip-notice-box").classList.toggle("hidden", tab !== "vip");
+      const activeNonInitial = userInvestments.filter(i => i.status === "active" && !i.isInitial && !i.isVip).length;
+      const activeVip = userInvestments.filter(i => i.status === "active" && i.isVip).length;
+      document.getElementById("active-slots-badge").textContent =
+        tab === "basic" ? `Activos: ${activeNonInitial} / 5` : `VIP Activos: ${activeVip} / 6`;
+      renderPlans(activeNonInitial);
     };
 
     function generateUniqueInviteCode(phone) {
@@ -1287,6 +1436,7 @@
             initialPlanUsed: false,
             lastDailyBonusAt: 0,
             lastWithdrawalDate: "",
+            usedCodes: [],
             deposits: [],
             history: [],
             investments: [],
@@ -1317,6 +1467,77 @@
       document.getElementById("auth-screen").classList.remove("hidden");
     };
 
+    // CANJEAR CÓDIGO PROMOCIONAL (colección "codigos/{CODIGO}" en Firebase, 24/7, premio aleatorio $50-$200 ARS)
+    window.redeemPromoCode = async (e) => {
+      e.preventDefault();
+      if (isBusy) return;
+
+      const input = document.getElementById("promo-code-input");
+      const code = input.value.trim().toUpperCase();
+      if (!code) return showToast("Ingresa un código válido.", true);
+
+      isBusy = true;
+      const btn = document.getElementById("btn-redeem-code");
+      btn.disabled = true;
+
+      try {
+        const codeRef = doc(db, "codigos", code);
+        const codeSnap = await getDoc(codeRef);
+
+        if (!codeSnap.exists()) {
+          return showToast("El código ingresado no existe.", true);
+        }
+
+        const codeData = codeSnap.data() || {};
+        if (codeData.activo === false) {
+          return showToast("Este código ya no está activo.", true);
+        }
+
+        const minVal = Number(codeData.min ?? 50);
+        const maxVal = Number(codeData.max ?? 200);
+        const prize = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+
+        const userRef = doc(db, "users", currentUser.phone);
+        const now = Date.now();
+        const histObj = {
+          id: `${now}_${Math.floor(100 + Math.random() * 899)}`,
+          title: `Código canjeado (${code})`,
+          amount: prize,
+          status: "completed",
+          createdAt: now
+        };
+
+        await runTransaction(db, async (tx) => {
+          const uSnap = await tx.get(userRef);
+          const uData = uSnap.data() || {};
+          const used = Array.isArray(uData.usedCodes) ? uData.usedCodes : [];
+
+          if (used.includes(code)) {
+            throw new Error("YA_CANJEADO");
+          }
+
+          tx.update(userRef, {
+            balance: Number(uData.balance || 0) + prize,
+            usedCodes: arrayUnion(code),
+            history: arrayUnion(histObj)
+          });
+        });
+
+        input.value = "";
+        showToast(`¡Código canjeado! Recibiste ${formatARS(prize)} ARS.`);
+        await refreshAllData();
+      } catch (err) {
+        if (err.message === "YA_CANJEADO") {
+          showToast("Ya canjeaste este código anteriormente.", true);
+        } else {
+          showToast("No se pudo canjear el código. Intenta nuevamente.", true);
+        }
+      } finally {
+        isBusy = false;
+        btn.disabled = false;
+      }
+    };
+
     // MIGRACIÓN AUTOMÁTICA HACIA LOS ARRAYS INTERNOS DE users/{phone}
     async function migrateLegacyDataToArrays(phone) {
       const userRef = doc(db, "users", phone);
@@ -1329,7 +1550,6 @@
       let withdrawalsArr = Array.isArray(data.withdrawals) ? [...data.withdrawals] : [];
       let changed = false;
 
-      // 1. Subcolección history -> array history
       const subHistSnap = await getDocs(collection(db, "users", phone, "history"));
       for (const d of subHistSnap.docs) {
         historyArr.push({ id: d.id, ...d.data() });
@@ -1337,7 +1557,6 @@
         changed = true;
       }
 
-      // 2. Subcolección investments -> array investments
       const subInvSnap = await getDocs(collection(db, "users", phone, "investments"));
       for (const d of subInvSnap.docs) {
         investmentsArr.push({ id: d.id, ...d.data() });
@@ -1350,6 +1569,7 @@
       if (changed || !Array.isArray(data.investments)) updates.investments = investmentsArr;
       if (!Array.isArray(data.deposits)) updates.deposits = depositsArr;
       if (!Array.isArray(data.withdrawals)) updates.withdrawals = withdrawalsArr;
+      if (!Array.isArray(data.usedCodes)) updates.usedCodes = [];
       if (data.alias === undefined) updates.alias = "";
 
       if (Object.keys(updates).length > 0) {
@@ -1380,7 +1600,6 @@
       await refreshAllData();
     }
 
-    // SINCRONIZAR ESTADO DE DEPÓSITOS Y RETIROS SOLO DESDE LOS ARRAYS INTERNOS DE users/{phone}
     async function syncDepositsAndWithdrawalsStatus() {
       const userRef = doc(db, "users", currentUser.phone);
       const snap = await getDoc(userRef);
@@ -1413,7 +1632,6 @@
       }
     }
 
-    // COMISIÓN 10% LEYENDO DIRECTAMENTE EL ARRAY deposits DE CADA INVITADO EN users
     async function syncReferralCommissions() {
       const qRefs = query(collection(db, "users"), where("invitedByPhone", "==", currentUser.phone));
       const refSnap = await getDocs(qRefs);
@@ -1456,6 +1674,9 @@
       }
     }
 
+    // ACREDITACIÓN DIARIA:
+    // - Planes viejos (sin integratedReturn: true) y Apple Inicial: pagan inv.dailyProfit + devolución de capital al final.
+    // - Planes nuevos integrados (integratedReturn: true): pagan inv.dailyProfit sin devolución de capital y redondean exacto al totalPayout el último día.
     async function syncDailyProfits() {
       const userRef = doc(db, "users", currentUser.phone);
       const snap = await getDoc(userRef);
@@ -1473,13 +1694,31 @@
 
         const elapsedDays = Math.floor((now - inv.activatedAt) / MS_24H);
         const targetDays = Math.min(elapsedDays, inv.durationDays);
-        const pendingDays = targetDays - (inv.daysPaid || 0);
+        const prevDaysPaid = inv.daysPaid || 0;
+        const pendingDays = targetDays - prevDaysPaid;
 
         if (pendingDays > 0) {
-          const dailyEarned = pendingDays * inv.dailyProfit;
           const isFinished = targetDays >= inv.durationDays;
-          const capitalReturn = isFinished ? inv.amount : 0;
-          const payout = dailyEarned + capitalReturn;
+          let payout = 0;
+          let histTitle = "";
+
+          if (inv.integratedReturn === true) {
+            if (isFinished && typeof inv.totalPayout === "number") {
+              const alreadyPaid = prevDaysPaid * inv.dailyProfit;
+              payout = Math.max(0, inv.totalPayout - alreadyPaid);
+              histTitle = `Finalización ${inv.planName} (+${pendingDays}d • Cierre exacto)`;
+            } else {
+              payout = pendingDays * inv.dailyProfit;
+              histTitle = `Ganancia diaria ${inv.planName} (${pendingDays} día/s)`;
+            }
+          } else {
+            const dailyEarned = pendingDays * inv.dailyProfit;
+            const capitalReturn = isFinished ? inv.amount : 0;
+            payout = dailyEarned + capitalReturn;
+            histTitle = isFinished
+              ? `Finalización ${inv.planName} (+${pendingDays}d + Capital)`
+              : `Ganancia diaria ${inv.planName} (${pendingDays} día/s)`;
+          }
 
           totalCredited += payout;
           investmentsArr[i] = {
@@ -1489,7 +1728,7 @@
           };
           newHistEntries.push({
             id: `${now}_${Math.floor(100 + Math.random() * 899)}`,
-            title: isFinished ? `Finalización ${inv.planName} (+${pendingDays}d + Capital)` : `Ganancia diaria ${inv.planName} (${pendingDays} día/s)`,
+            title: histTitle,
             amount: payout,
             status: "completed",
             createdAt: now
@@ -1539,8 +1778,10 @@
       updateDailyBonusUI();
 
       userInvestments = Array.isArray(currentUser.investments) ? currentUser.investments : [];
-      const activeNonInitial = userInvestments.filter(i => i.status === "active" && !i.isInitial).length;
-      document.getElementById("active-slots-badge").textContent = `Activos: ${activeNonInitial} / 5`;
+      const activeNonInitial = userInvestments.filter(i => i.status === "active" && !i.isInitial && !i.isVip).length;
+      const activeVip = userInvestments.filter(i => i.status === "active" && i.isVip).length;
+      document.getElementById("active-slots-badge").textContent =
+        currentPlansTab === "basic" ? `Activos: ${activeNonInitial} / 5` : `VIP Activos: ${activeVip} / 6`;
 
       renderPlans(activeNonInitial);
       renderActiveInvestments();
@@ -1552,28 +1793,45 @@
 
     function renderPlans(activeNonInitial) {
       const container = document.getElementById("plans-container");
-      container.innerHTML = PLANS.map(plan => {
-        const totalReturn = (plan.daily * plan.days) + plan.price;
+      const list = currentPlansTab === "vip" ? VIP_PLANS : BASIC_PLANS;
+      const vipOpen = isVipDayOpen();
+
+      container.innerHTML = list.map(plan => {
         let disabled = false;
         let btnText = `Activar por ${formatARS(plan.price)}`;
+        let tagText = plan.isInitial ? 'Plan 1 • Único (1 vez)' : 'Plan ' + plan.id + ' • ' + plan.ticker;
 
-        if (plan.isInitial && currentUser.initialPlanUsed) {
-          disabled = true;
-          btnText = "Plan Inicial Ya Utilizado";
-        } else if (!plan.isInitial && activeNonInitial >= 5) {
-          disabled = true;
-          btnText = "Límite de 5 activos alcanzado";
+        if (plan.isVip) {
+          const timesBought = userInvestments.filter(i => i.planId === plan.id).length;
+          tagText = `VIP • Comprado ${timesBought} / ${plan.maxPurchases}`;
+          if (timesBought >= plan.maxPurchases) {
+            disabled = true;
+            btnText = "Límite de 2 compras alcanzado";
+          } else if (!vipOpen) {
+            disabled = true;
+            btnText = "Solo Lunes, Miércoles y Viernes";
+          }
+        } else {
+          if (plan.isInitial && currentUser.initialPlanUsed) {
+            disabled = true;
+            btnText = "Plan Inicial Ya Utilizado";
+          } else if (!plan.isInitial && activeNonInitial >= 5) {
+            disabled = true;
+            btnText = "Límite de 5 activos alcanzado";
+          }
         }
 
+        const cardClass = plan.isVip ? "vip-plan" : (plan.isInitial ? "initial-plan" : "");
+
         return `
-          <div class="plan-card ${plan.isInitial ? 'initial-plan' : ''}">
+          <div class="plan-card ${cardClass}">
             <div class="plan-top">
               <div class="plan-img-box">
                 <img src="${plan.img}" alt="${plan.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
                 <span class="plan-ticker-fallback" style="display:none;">${plan.ticker}</span>
               </div>
               <div class="plan-meta">
-                <span class="plan-tag">${plan.isInitial ? 'Plan 1 • Único (1 vez)' : 'Plan ' + plan.id + ' • ' + plan.ticker}</span>
+                <span class="plan-tag">${tagText}</span>
                 <div class="plan-name">${plan.name}</div>
                 <div class="plan-sub">${plan.desc}</div>
               </div>
@@ -1589,7 +1847,7 @@
               </div>
               <div>
                 <div class="plan-stat-label">Total (${plan.days}d)</div>
-                <div class="plan-stat-val">${formatARS(totalReturn)}</div>
+                <div class="plan-stat-val">${formatARS(plan.totalPayout)}</div>
               </div>
             </div>
             <button class="btn-invest" ${disabled ? "disabled" : ""} onclick="promptActivatePlan(${plan.id})">${btnText}</button>
@@ -1600,12 +1858,22 @@
 
     // CANDADO: NO PERMITIR ACTIVAR PLANES SIN UN INGRESO APROBADO >= $10.000
     window.promptActivatePlan = (planId) => {
-      const plan = PLANS.find(p => p.id === planId);
+      const plan = ALL_PLANS.find(p => p.id === planId);
       if (!plan) return;
 
-      const activeNonInitial = userInvestments.filter(i => i.status === "active" && !i.isInitial).length;
-      if (plan.isInitial && currentUser.initialPlanUsed) return showToast("El Plan Apple inicial solo se puede adquirir una vez.", true);
-      if (!plan.isInitial && activeNonInitial >= 5) return showToast("Ya tienes 5 planes activos en simultáneo.", true);
+      if (plan.isVip) {
+        if (!isVipDayOpen()) {
+          return showToast("Los planes VIP solo se pueden comprar los días lunes, miércoles y viernes.", true);
+        }
+        const timesBought = userInvestments.filter(i => i.planId === plan.id).length;
+        if (timesBought >= plan.maxPurchases) {
+          return showToast("Ya alcanzaste el límite de 2 compras para este plan VIP.", true);
+        }
+      } else {
+        const activeNonInitial = userInvestments.filter(i => i.status === "active" && !i.isInitial && !i.isVip).length;
+        if (plan.isInitial && currentUser.initialPlanUsed) return showToast("El Plan Apple inicial solo se puede adquirir una vez.", true);
+        if (!plan.isInitial && activeNonInitial >= 5) return showToast("Ya tienes 5 planes básicos activos en simultáneo.", true);
+      }
 
       const hasRealDeposit = (currentUser.deposits || []).some(d => d.status === "completed" && Number(d.amount) >= 10000);
       if (!hasRealDeposit) {
@@ -1614,11 +1882,15 @@
 
       if (currentUser.balance < plan.price) return showToast("Saldo insuficiente. Ingresa saldo para activar este plan.", true);
 
+      const returnNote = plan.integratedReturn
+        ? `Total a cobrar: <strong>${formatARS(plan.totalPayout)}</strong> (capital integrado en la ganancia diaria).`
+        : `Duración: <strong>${plan.days} días</strong> (devolución de capital incluida al finalizar).`;
+
       document.getElementById("confirm-plan-details").innerHTML = `
         Estás por activar <strong>${plan.name}</strong>:<br/><br/>
         • Inversión: <strong>${formatARS(plan.price)}</strong><br/>
         • Ganancia diaria: <strong>${formatARS(plan.daily)} cada 24 hs</strong><br/>
-        • Duración: <strong>${plan.days} días</strong> (devolución de capital incluida al finalizar).
+        • ${returnNote}
       `;
       const actionBtn = document.getElementById("btn-confirm-plan-action");
       actionBtn.disabled = false;
@@ -1643,9 +1915,12 @@
           img: plan.img,
           amount: plan.price,
           dailyProfit: plan.daily,
+          totalPayout: plan.totalPayout,
           durationDays: plan.days,
           daysPaid: 0,
           isInitial: plan.isInitial,
+          isVip: Boolean(plan.isVip),
+          integratedReturn: Boolean(plan.integratedReturn),
           status: "active",
           activatedAt: now
         };
@@ -1666,6 +1941,11 @@
           if (data.balance < plan.price) throw new Error("SALDO_INSUFICIENTE");
           if (plan.isInitial && data.initialPlanUsed) throw new Error("YA_USADO");
 
+          if (plan.isVip) {
+            const already = (data.investments || []).filter(i => i.planId === plan.id).length;
+            if (already >= plan.maxPurchases) throw new Error("LIMITE_VIP");
+          }
+
           tx.update(userRef, {
             balance: data.balance - plan.price,
             investments: arrayUnion(invObj),
@@ -1680,6 +1960,8 @@
       } catch (err) {
         if (err.message === "SIN_INGRESO") {
           showToast("Necesitas un ingreso aprobado mínimo de $10.000 ARS para activar planes.", true);
+        } else if (err.message === "LIMITE_VIP") {
+          showToast("Ya alcanzaste el límite de 2 compras para este plan VIP.", true);
         } else {
           showToast("No se pudo activar el plan. Verifica tu saldo.", true);
         }
@@ -1699,6 +1981,10 @@
       container.innerHTML = sorted.map(inv => {
         const pct = Math.min(100, Math.round(((inv.daysPaid || 0) / inv.durationDays) * 100));
         const remaining = Math.max(0, inv.durationDays - (inv.daysPaid || 0));
+        const endLabel = inv.status === "active"
+          ? `Faltan ${remaining} días`
+          : (inv.integratedReturn ? "Plan completado" : "Capital devuelto");
+
         return `
           <div class="active-card">
             <div class="plan-top">
@@ -1715,7 +2001,7 @@
             <div class="progress-wrap">
               <div class="progress-labels">
                 <span>Día ${inv.daysPaid || 0} de ${inv.durationDays}</span>
-                <span>${inv.status === "active" ? `Faltan ${remaining} días` : "Capital devuelto"}</span>
+                <span>${endLabel}</span>
               </div>
               <div class="progress-bar-bg">
                 <div class="progress-bar-fill" style="width:${pct}%"></div>
@@ -1726,7 +2012,6 @@
       }).join("");
     }
 
-    // RENDERIZAR MI PLANTEL LEYENDO DIRECTAMENTE EL ARRAY deposits DE CADA INVITADO EN users
     function renderPlantel() {
       document.getElementById("my-invite-code").textContent = currentUser.inviteCode || "TC-00000";
       document.getElementById("plantel-total").textContent = myReferrals.length;
@@ -1807,7 +2092,6 @@
       }).join("");
     }
 
-    // GUARDA EL MOVIMIENTO EN EL ARRAY history DENTRO DE users/{phone}
     async function addHistoryRecord(phone, title, amount, status) {
       const now = Date.now();
       const histId = `${now}_${Math.floor(100 + Math.random() * 899)}`;
