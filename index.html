@@ -1028,7 +1028,7 @@
         </div>
       </div>
 
-      <!-- CANJEAR CÓDIGO (DISPONIBLE 24/7) -->
+      <!-- CANJEAR CÓDIGO (DISPONIBLE 24/7 CON CUPOS RESTANTES) -->
       <div class="redeem-banner">
         <div class="redeem-banner-title">🎁 Canjear Código</div>
         <form class="redeem-row" onsubmit="redeemPromoCode(event)">
@@ -1467,67 +1467,77 @@
       document.getElementById("auth-screen").classList.remove("hidden");
     };
 
-    // CANJEAR CÓDIGO PROMOCIONAL (colección "codigos/{CODIGO}" en Firebase, 24/7, premio aleatorio $50-$200 ARS)
+    // CANJEAR CÓDIGO PROMOCIONAL (1 solo documento: config/codigo_activo, con cupos restantes)
     window.redeemPromoCode = async (e) => {
       e.preventDefault();
       if (isBusy) return;
 
       const input = document.getElementById("promo-code-input");
-      const code = input.value.trim().toUpperCase();
-      if (!code) return showToast("Ingresa un código válido.", true);
+      const enteredCode = input.value.trim().toUpperCase();
+      if (!enteredCode) return showToast("Ingresa un código válido.", true);
 
       isBusy = true;
       const btn = document.getElementById("btn-redeem-code");
       btn.disabled = true;
 
       try {
-        const codeRef = doc(db, "codigos", code);
-        const codeSnap = await getDoc(codeRef);
-
-        if (!codeSnap.exists()) {
-          return showToast("El código ingresado no existe.", true);
-        }
-
-        const codeData = codeSnap.data() || {};
-        if (codeData.activo === false) {
-          return showToast("Este código ya no está activo.", true);
-        }
-
-        const minVal = Number(codeData.min ?? 50);
-        const maxVal = Number(codeData.max ?? 200);
-        const prize = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
-
+        const codeRef = doc(db, "config", "codigo_activo");
         const userRef = doc(db, "users", currentUser.phone);
         const now = Date.now();
-        const histObj = {
-          id: `${now}_${Math.floor(100 + Math.random() * 899)}`,
-          title: `Código canjeado (${code})`,
-          amount: prize,
-          status: "completed",
-          createdAt: now
-        };
+        let prizeWon = 0;
 
         await runTransaction(db, async (tx) => {
+          const codeSnap = await tx.get(codeRef);
+          if (!codeSnap.exists()) throw new Error("NO_EXISTE");
+
+          const codeData = codeSnap.data() || {};
+          const realCode = String(codeData.codigo || "").trim().toUpperCase();
+          const cupos = Number(codeData.cupos ?? 0);
+
+          if (codeData.activo === false || !realCode) throw new Error("INACTIVO");
+          if (enteredCode !== realCode) throw new Error("INVALIDO");
+          if (cupos <= 0) throw new Error("AGOTADO");
+
           const uSnap = await tx.get(userRef);
           const uData = uSnap.data() || {};
           const used = Array.isArray(uData.usedCodes) ? uData.usedCodes : [];
 
-          if (used.includes(code)) {
-            throw new Error("YA_CANJEADO");
-          }
+          if (used.includes(realCode)) throw new Error("YA_CANJEADO");
+
+          const minVal = Number(codeData.min ?? 50);
+          const maxVal = Number(codeData.max ?? 200);
+          prizeWon = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+
+          const histObj = {
+            id: `${now}_${Math.floor(100 + Math.random() * 899)}`,
+            title: `Código canjeado (${realCode})`,
+            amount: prizeWon,
+            status: "completed",
+            createdAt: now
+          };
+
+          tx.update(codeRef, {
+            cupos: cupos - 1
+          });
 
           tx.update(userRef, {
-            balance: Number(uData.balance || 0) + prize,
-            usedCodes: arrayUnion(code),
+            balance: Number(uData.balance || 0) + prizeWon,
+            usedCodes: arrayUnion(realCode),
             history: arrayUnion(histObj)
           });
         });
 
         input.value = "";
-        showToast(`¡Código canjeado! Recibiste ${formatARS(prize)} ARS.`);
+        showToast(`¡Código canjeado! Recibiste ${formatARS(prizeWon)} ARS.`);
         await refreshAllData();
       } catch (err) {
-        if (err.message === "YA_CANJEADO") {
+        if (err.message === "INVALIDO" || err.message === "NO_EXISTE") {
+          showToast("El código ingresado es incorrecto.", true);
+        } else if (err.message === "INACTIVO") {
+          showToast("Este código no está activo.", true);
+        } else if (err.message === "AGOTADO") {
+          showToast("Se agotaron los cupos disponibles para este código.", true);
+        } else if (err.message === "YA_CANJEADO") {
           showToast("Ya canjeaste este código anteriormente.", true);
         } else {
           showToast("No se pudo canjear el código. Intenta nuevamente.", true);
